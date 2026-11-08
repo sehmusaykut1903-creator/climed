@@ -1,0 +1,6 @@
+{
+  "name": "CLIMED - Environmental & Personal Health Intelligence",
+  "description": "An Integrated Environmental Health Intelligence Platform for Türkiye. Climate, Environment, Medicine & Individualized Health research platform supervised by Prof. Dr. Vugar Ali TÜRKSOY.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

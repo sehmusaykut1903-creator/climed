@@ -1,0 +1,1093 @@
+# CLIMED – COMPLETE INTERNATIONAL ENVIRONMENTAL HEALTH INTELLIGENCE PLATFORM
+## FINAL SELF-CONTAINED SCIENTIFIC CONTENT & APPLICATION DEVELOPMENT PROMPT
+
+You are working on the EXISTING CLIMED project inside Google AI Studio Build.
+
+IMPORTANT: No external Word or PDF research documents are attached. All research requirements, scientific topics, geographical scope, publication topics and application specifications are defined directly in this prompt.
+
+Do not ask for additional documents.
+
+Use this prompt as the complete research and implementation specification.
+
+Do not create a new project from scratch. Inspect the existing CLIMED source code and integrate all new content into the existing application.
+
+Do not delete working modules, existing user data structures, useful components or the established visual identity.
+
+Your task is to transform CLIMED into a comprehensive, interactive, scientifically grounded international environmental health and spatial epidemiology platform.
+
+==================================================
+1. PROJECT IDENTITY
+==================================================
+
+PROJECT:
+CLIMED – Climate, Environment, Medicine & Individualized Health
+
+ACADEMIC SUPERVISOR:
+Prof. Dr. Vugar Ali TÜRKSOY
+
+RESEARCH TEAM:
+- Şehmus AYKUT
+- Fatma Nur AYKUT
+- Muhammet DOĞAN
+
+PROJECT PURPOSE:
+
+An integrated international research and public health information platform combining:
+
+- Environmental health
+- Climate and health
+- Air pollution
+- Water and soil quality
+- Environmental toxicology
+- Heavy metal exposure
+- Human biomonitoring
+- Nutrition and health
+- Regional disease epidemiology
+- Population health
+- Spatial epidemiology
+- Scientific literature
+- International comparisons
+- Individualized public health information
+
+The platform is intended for academic research and international scientific presentation.
+
+It is NOT a clinically validated diagnostic or treatment system.
+
+==================================================
+2. APPLICATION-WIDE SCIENTIFIC KNOWLEDGE ARCHITECTURE
+==================================================
+
+Create a structured scientific knowledge base inside the application.
+
+Do not place all scientific information on one long static page.
+
+Organize information into searchable, interactive and interconnected knowledge modules.
+
+Every scientific topic must contain:
+
+- Scientific definition
+- Background and biological mechanism
+- Environmental determinants
+- Relevant health outcomes
+- Vulnerable population groups
+- Geographic relevance
+- Relevant indicators
+- Scientific literature
+- Original source links
+- Study limitations
+
+Every geographical profile must retrieve related scientific information from this knowledge base.
+
+Every indicator must be connected to its definition, units, reference values, source, geography and scientific evidence.
+
+==================================================
+3. CLIMATE CHANGE AND REGIONAL CLIMATE SCIENCE
+==================================================
+
+Create a comprehensive climate and health module.
+
+Include:
+
+A. Temperature:
+- Annual mean temperature
+- Monthly temperature
+- Maximum temperature
+- Minimum temperature
+- Hot days
+- Hot nights
+- Cold days
+- Cold nights
+- Extreme temperature events
+- Urban heat islands
+- Seasonal temperature variability
+
+B. Heat:
+- Heatwaves
+- Heatwave duration
+- Heatwave frequency
+- Heat-related mortality
+- Heat exhaustion
+- Heatstroke
+- Dehydration
+- Cardiovascular stress
+- Renal stress
+- Occupational heat exposure
+- Night-time heat exposure
+
+C. Cold:
+- Cold exposure
+- Cold waves
+- Hypothermia
+- Cold-related cardiovascular effects
+- Respiratory effects
+- Winter mortality
+- Indoor heating conditions
+
+D. Hydrology and water:
+- Precipitation
+- Heavy rainfall
+- Flooding
+- River discharge
+- Drought
+- Water availability
+- Groundwater
+- Water stress
+- Drinking-water safety
+- Agricultural irrigation
+
+E. Climate indices:
+- SPI
+- SPEI
+- UTCI
+- WBGT
+- Heatwave indices
+- Frost days
+- Consecutive dry days
+- Heavy precipitation indices
+
+F. Climate-related environmental hazards:
+- Wildfires
+- Wildfire smoke
+- Landslides
+- Snow and avalanches
+- Coastal flooding
+- Extreme storms
+- Dust events
+- Climate-sensitive infectious diseases
+
+For every topic, explain:
+
+1. Definition
+2. Physical process
+3. Environmental determinants
+4. Health mechanisms
+5. Population vulnerability
+6. Relevant monitoring indicators
+7. Official data sources
+8. Relevant scientific research
+
+Explain how heat exposure can contribute to dehydration, cardiovascular strain, kidney stress and occupational illness.
+
+Explain how floods can affect drinking-water safety, sanitation, injury rates and mental health.
+
+Explain how drought can affect nutrition, water security, agricultural livelihoods and population vulnerability.
+
+Distinguish climate observations from climate model and reanalysis products.
+
+==================================================
+4. AIR POLLUTION AND HEALTH
+==================================================
+
+Create comprehensive scientific modules for:
+
+- PM2.5
+- PM10
+- NO2
+- SO2
+- O3
+- CO
+- Traffic-related pollution
+- Industrial emissions
+- Household air pollution
+- Agricultural burning
+- Wildfire smoke
+- Indoor air pollution
+- Transboundary pollution
+
+Connect these exposures with:
+
+- Cardiovascular disease
+- Ischemic heart disease
+- Stroke
+- Hypertension
+- Heart failure
+- Asthma
+- COPD
+- Respiratory infections
+- Lung cancer
+- Pregnancy outcomes
+- Child development
+- Premature mortality
+
+Explain established mechanisms:
+
+- Oxidative stress
+- Systemic inflammation
+- Endothelial dysfunction
+- Autonomic nervous system effects
+- Airway inflammation
+- Impaired pulmonary function
+- Thrombotic and vascular mechanisms
+
+For each pollutant include:
+
+- Definition
+- Unit
+- Monitoring method
+- Measurement period
+- WHO guideline values where applicable
+- National regulatory values where available
+- Health effects
+- Data sources
+- Geographic distribution
+- Scientific references
+
+Keep annual, 24-hour, 8-hour and hourly measurement periods separate.
+
+Do not apply one generic threshold to all pollutants.
+
+==================================================
+5. WATER, SOIL AND ENVIRONMENTAL TOXICOLOGY
+==================================================
+
+Create individual scientific profiles for:
+
+HEAVY METALS:
+- Lead (Pb)
+- Cadmium (Cd)
+- Arsenic (As)
+- Mercury (Hg)
+- Nickel (Ni)
+- Chromium (Cr)
+
+OTHER CONTAMINANTS:
+- Nitrate
+- Pesticides
+- Industrial chemicals
+- Microplastics
+- Persistent organic pollutants
+- Agricultural contaminants
+- Waste-related contaminants
+
+WATER QUALITY:
+- Drinking-water safety
+- Microbiological quality
+- E. coli
+- Enterococci
+- Water turbidity
+- Residual disinfectant
+- Groundwater contamination
+- River and lake pollution
+- Agricultural runoff
+
+SOIL QUALITY:
+- Heavy metal accumulation
+- Industrial contamination
+- Agricultural chemicals
+- Waste sites
+- Soil-to-crop transfer
+- Environmental exposure pathways
+
+For each toxicological subject, include:
+
+- Sources
+- Exposure pathways
+- Absorption and distribution
+- Biological mechanisms
+- Target organs
+- Acute and chronic health effects
+- Biomarkers
+- Susceptible populations
+- Occupational exposure
+- Relevant scientific literature
+- Official guideline sources
+
+Explain the differences between environmental measurements and human biomonitoring.
+
+For example, an environmental water arsenic measurement is not the same as blood or urine arsenic.
+
+==================================================
+6. NUTRITION AND ENVIRONMENTAL HEALTH
+==================================================
+
+Build a full nutrition and health research module.
+
+Include:
+
+- Sodium and salt consumption
+- Dietary fibre
+- Fruit and vegetable intake
+- Ultra-processed foods
+- Added sugar
+- Dietary fats
+- Food affordability
+- Food insecurity
+- Food environment
+- Agricultural production
+- Food safety
+- Obesity
+- Diabetes
+- Hypertension
+- Metabolic syndrome
+- Cardiovascular health
+
+Explain the scientific relationship between dietary patterns and:
+
+- Cardiovascular diseases
+- Type 2 diabetes
+- Hypertension
+- Obesity
+- Chronic kidney disease
+- Colorectal cancer
+- Metabolic disorders
+
+Include the role of socioeconomic status, education, food access, urbanization and regional dietary patterns.
+
+Distinguish dietary surveys, household food expenditure, food supply statistics and clinical measurements.
+
+==================================================
+7. REGIONAL DISEASE EPIDEMIOLOGY
+==================================================
+
+Create detailed scientific profiles for:
+
+CARDIOVASCULAR:
+- Ischemic heart disease
+- Stroke
+- Hypertension
+- Heart failure
+- Other vascular diseases
+
+RESPIRATORY:
+- Asthma
+- COPD
+- Chronic respiratory diseases
+- Respiratory infections
+- Lung cancer
+
+METABOLIC:
+- Diabetes mellitus
+- Obesity
+- Metabolic syndrome
+- Endocrine disorders
+
+RENAL:
+- Chronic kidney disease
+- Acute kidney injury
+- Renal dysfunction associated with environmental and occupational exposure
+
+CANCER:
+- Lung cancer
+- Colorectal cancer
+- Other environmentally relevant cancers
+
+NEUROLOGICAL:
+- Neurodevelopmental effects
+- Neurotoxic exposure
+- Neurodegenerative diseases
+
+INFECTIOUS:
+- Water-borne infections
+- Food-borne infections
+- Vector-borne diseases
+- Climate-sensitive infectious diseases
+
+OTHER:
+- Gastrointestinal diseases
+- Reproductive health
+- Pregnancy-related health
+- Mental health
+- Occupational diseases
+- Heat-related morbidity and mortality
+
+For every disease group include:
+- Epidemiology
+- Relevant risk factors
+- Environmental determinants
+- Biological mechanisms
+- Population vulnerability
+- Prevention
+- Available regional indicators
+- Official sources
+- Scientific literature
+
+Distinguish incidence, prevalence, mortality, hospital admissions and cause-of-death proportions.
+
+Never present one indicator as another.
+
+==================================================
+8. TURKEY – SEVEN GEOGRAPHICAL REGIONS
+==================================================
+
+Create seven fully developed regional scientific profiles.
+
+Each regional page must contain climate, geography, environmental pressures, major population health concerns, socioeconomic context, vulnerable groups and relevant indicators.
+
+MARMARA REGION:
+
+Research topics:
+- Dense urbanization
+- Industrial emissions
+- Traffic pollution
+- Ports and logistics
+- PM2.5 and NO2
+- Urban heat islands
+- Population density
+- Water-basin pressure
+- Cardiovascular disease
+- Respiratory disease
+- Occupational exposure
+- Environmental inequality
+
+AEGEAN REGION:
+
+Research topics:
+- Mediterranean coastal climate
+- Summer drought
+- Heat exposure
+- Agricultural chemicals
+- Industrial zones
+- Port emissions
+- Geothermal activity
+- Wildfire smoke
+- Water quality
+- Respiratory and cardiovascular outcomes
+
+MEDITERRANEAN REGION:
+
+Research topics:
+- Extreme heat
+- Hot nights
+- Humidity and heat stress
+- Wildfires
+- Water scarcity
+- Agricultural workers
+- Coastal urbanization
+- Heat-related cardiovascular and renal stress
+- Water and food safety
+
+CENTRAL ANATOLIA:
+
+Research topics:
+- Continental climate
+- Cold winters
+- Heating-related particulate pollution
+- PM2.5 and PM10
+- Drought
+- Agricultural activity
+- Groundwater
+- Irrigation pressure
+- Dust transport
+- Rural healthcare access
+- Cardiovascular and respiratory health
+
+BLACK SEA REGION:
+
+Research topics:
+- High precipitation
+- Floods
+- Landslides
+- River-basin pollution
+- Mining
+- Industrial activities
+- Coastal ecosystems
+- Agricultural exposures
+- Water-borne disease
+- Disaster-related mental health
+
+EASTERN ANATOLIA:
+
+Research topics:
+- High-altitude climate
+- Severe winters
+- Cold exposure
+- Snow and avalanche hazards
+- Heating-related air pollution
+- Rural health access
+- Livestock and agricultural work
+- Water resources
+- Cardiovascular and respiratory vulnerability
+
+SOUTHEASTERN ANATOLIA:
+
+Research topics:
+- Extreme summer temperatures
+- Heatwaves
+- Hot nights
+- Drought
+- Water scarcity
+- Irrigation
+- Agricultural workers
+- Dust transport
+- Food security
+- Kidney and cardiovascular health
+- Socioeconomic vulnerability
+
+==================================================
+9. ALL 81 TURKISH PROVINCES AND DISTRICTS
+==================================================
+
+Create a comprehensive, searchable profile for all 81 provinces.
+
+Include:
+
+Adana, Adıyaman, Afyonkarahisar, Ağrı, Amasya, Ankara, Antalya, Artvin, Aydın, Balıkesir, Bilecik, Bingöl, Bitlis, Bolu, Burdur, Bursa, Çanakkale, Çankırı, Çorum, Denizli, Diyarbakır, Edirne, Elazığ, Erzincan, Erzurum, Eskişehir, Gaziantep, Giresun, Gümüşhane, Hakkâri, Hatay, Isparta, Mersin, İstanbul, İzmir, Kars, Kastamonu, Kayseri, Kırklareli, Kırşehir, Kocaeli, Konya, Kütahya, Malatya, Manisa, Kahramanmaraş, Mardin, Muğla, Muş, Nevşehir, Niğde, Ordu, Rize, Sakarya, Samsun, Siirt, Sinop, Sivas, Tekirdağ, Tokat, Trabzon, Tunceli, Şanlıurfa, Uşak, Van, Yozgat, Zonguldak, Aksaray, Bayburt, Karaman, Kırıkkale, Batman, Şırnak, Bartın, Ardahan, Iğdır, Yalova, Karabük, Kilis, Osmaniye and Düzce.
+
+For each province, create a dedicated interactive page with:
+
+- Geography
+- Population
+- Demographics
+- Climate
+- Temperature
+- Precipitation
+- Heat and cold exposure
+- Air quality
+- Water quality
+- Soil and toxicological exposure
+- Agriculture
+- Industry and occupational exposure
+- Regional disease indicators
+- Nutrition and food environment
+- Socioeconomic context
+- Healthcare access
+- Vulnerable population groups
+- Related scientific publications
+- Available datasets and data dates
+
+All current districts must be included.
+
+For each district, display:
+- Official name
+- Province identifier
+- Geographic location
+- Available population data
+- Available environmental data
+- Available climate indicators
+- Available health indicators
+- Related regional research
+- Data source and resolution
+
+Do not treat an existing incomplete hardcoded list as the authoritative district inventory.
+
+Audit and update all province and district records using authoritative administrative sources.
+
+Every district must remain selectable even when health or environmental measurements are unavailable.
+
+Do not invent district-specific diseases, environmental measurements or population values.
+
+==================================================
+10. UNITED KINGDOM – FOUR COUNTRIES AND REGIONS
+==================================================
+
+Create a comprehensive UK environmental and population health atlas.
+
+Include:
+
+1. England
+2. Scotland
+3. Wales
+4. Northern Ireland
+
+Use the actual administrative system of each country.
+
+ENGLAND:
+
+Include nine regions:
+
+- North East
+- North West
+- Yorkshire and the Humber
+- East Midlands
+- West Midlands
+- East of England
+- London
+- South East
+- South West
+
+Include major urban centres:
+
+London, Birmingham, Manchester, Liverpool, Leeds, Sheffield, Newcastle, Bristol, Nottingham, Leicester, Cambridge, Oxford, Southampton, Portsmouth, Norwich, York and Coventry.
+
+For each region and local authority include:
+- Population
+- Demographics
+- Climate
+- Air quality
+- Industry
+- Transport
+- Water and flooding
+- Health inequalities
+- Cardiovascular indicators
+- Respiratory indicators
+- Cancer indicators where available
+- Socioeconomic deprivation
+- Healthcare access
+- Scientific literature
+
+SCOTLAND:
+
+Include all 32 council areas.
+
+Include:
+- Glasgow City
+- City of Edinburgh
+- Aberdeen City
+- Dundee City
+- Highland
+- Fife
+- Perth and Kinross
+- Stirling
+- Argyll and Bute
+- Na h-Eileanan Siar
+- Orkney Islands
+- Shetland Islands
+- All remaining council areas.
+
+Include major cities and settlements.
+
+Research:
+- Climate
+- Cold and heat exposure
+- Air pollution
+- Flooding
+- Coastal and island health access
+- Population ageing
+- Rural health inequalities
+- Cardiovascular and respiratory health
+
+WALES:
+
+Include all 22 principal areas.
+
+Include:
+- Cardiff
+- Swansea
+- Newport
+- Wrexham
+- Gwynedd
+- Powys
+- Ceredigion
+- Isle of Anglesey
+- Bridgend
+- Carmarthenshire
+- Rhondda Cynon Taf
+- All remaining principal areas.
+
+Research:
+- Industrial legacy
+- Air pollution
+- Valleys and topography
+- Coastal flooding
+- Rural healthcare access
+- Demographic ageing
+- Deprivation
+- Cardiovascular and respiratory health
+
+NORTHERN IRELAND:
+
+Include all 11 Local Government Districts:
+
+- Antrim and Newtownabbey
+- Ards and North Down
+- Armagh City, Banbridge and Craigavon
+- Belfast
+- Causeway Coast and Glens
+- Derry City and Strabane
+- Fermanagh and Omagh
+- Lisburn and Castlereagh
+- Mid and East Antrim
+- Mid Ulster
+- Newry, Mourne and Down
+
+Include major urban centres:
+Belfast, Derry/Londonderry, Lisburn, Newry, Bangor, Armagh, Omagh, Enniskillen, Coleraine and Ballymena.
+
+Research:
+- Environmental quality
+- Rural and urban health differences
+- Water and agricultural exposure
+- Flooding
+- Climate
+- Population health
+- Deprivation
+- Cardiovascular and respiratory outcomes
+- Healthcare access
+
+Use official national statistical and public health institutions for every country.
+
+==================================================
+11. INTERNATIONAL COMPARISON
+==================================================
+
+Create a dedicated interactive comparison system.
+
+Compare:
+
+- Türkiye and England
+- Türkiye and Scotland
+- Türkiye and Wales
+- Türkiye and Northern Ireland
+- Türkiye and UK aggregate when compatible
+- Comparisons among the four UK countries
+
+Comparison subjects:
+
+- Air pollution
+- PM2.5
+- PM10
+- NO2
+- Ozone
+- Annual temperature
+- Heatwaves
+- Cold exposure
+- Drought
+- Precipitation
+- Water quality
+- Heavy metals
+- Nutrition
+- Cardiovascular health
+- Respiratory health
+- Diabetes
+- Kidney health
+- Cancer
+- Population ageing
+- Socioeconomic deprivation
+- Healthcare access
+- Environmental vulnerability
+
+Provide:
+- Comparative country profiles
+- Regional rankings where valid
+- Maps
+- Dynamic charts
+- Historical trends
+- Scientific summaries
+- Source citations
+- Data coverage indicators
+
+Use appropriate population denominators and age-standardized rates when possible.
+
+Clearly indicate methodological differences.
+
+Never compare incompatible metrics as if they were identical.
+
+==================================================
+12. PROF. DR. VUGAR ALI TÜRKSOY – SCIENTIFIC PUBLICATION COLLECTION
+==================================================
+
+Create a dedicated academic section:
+
+PROF. DR. VUGAR ALI TÜRKSOY – SCIENTIFIC RESEARCH COLLECTION
+
+Use his official Yozgat Bozok University AVESIS research profile as the starting point.
+
+Investigate and verify publications related to:
+
+- Environmental toxicology
+- Heavy metal exposure
+- Biomonitoring
+- Microplastics
+- Inflammation biomarkers
+- Occupational health
+- Cardiovascular disease
+- Air pollution
+- Water contamination
+- Nutrition
+- Metabolic disease
+- Reproductive health
+- Drug safety
+
+Use the following publication topics as search seeds:
+
+1. Assessment of Microplastic Exposure in Diabetic Patients Using Insulin.
+2. Evaluation of Serum Pentraxin-3 and Heavy Metal Levels in Patients with Acute Coronary Syndrome.
+3. Gastric Tissue Biomonitoring Identifies Tissue-Specific Metal Profiles Associated with Helicobacter pylori Infection.
+4. Association Between Air Pollution and Sudden Sensorineural Hearing Loss: A Nine-Year Retrospective Study.
+5. Impact of Occupational Safety and Health Services on Urinary Heavy-Metal Burden and Respiratory Function in Construction Workers.
+6. Dietary Habits and Lifestyle Factors Associated with Vascular Diseases: A Case-Control Study.
+7. Assessment of the Relationship Between Vascular Diseases and Exposure to Toxic Metals.
+8. Investigation of the Potential Use of VCAM-1, TNF-α, IL-10 and IL-6 as Biomarkers of Nickel Exposure.
+9. The Association Between PTX3 and Serum Manganese Levels of Welders in Comparison with Controls.
+10. The Relationship Between Heavy Metal Exposure, Trace Element Level, and Monocyte to HDL Cholesterol Ratio with Gestational Diabetes Mellitus.
+11. Are Heavy Metal Exposure and Trace Element Levels Related to Metabolic and Endocrine Problems in Polycystic Ovary Syndrome?
+
+For every publication:
+- Verify title
+- Verify authors
+- Verify journal
+- Verify year
+- Verify DOI
+- Verify PMID or PMCID where applicable
+- Read available abstract or full text
+- Summarize the research question
+- Summarize the study design
+- Explain the exposure and biomarkers
+- Explain the main findings
+- Explain limitations
+- Explain its relevance to CLIMED
+
+Do not invent findings or publication details.
+
+Do not attribute a paper to Prof. Dr. Vugar Ali TÜRKSOY without verified authorship.
+
+Create connections between these publications and relevant CLIMED modules.
+
+For example:
+- Heavy metal papers → Toxic Exposure
+- PTX3 and cardiovascular papers → Cardiovascular Health
+- Occupational metal exposure → Occupational Health
+- Microplastic studies → Environmental Contamination
+- Dietary studies → Nutrition and Metabolic Health
+- Air pollution study → Environmental Epidemiology
+
+==================================================
+13. OFFICIAL DATA SOURCES
+==================================================
+
+Use the following official sources.
+
+TÜRKIYE:
+- TÜİK
+- Ministry of Health
+- Health Statistics Yearbooks
+- Turkish State Meteorological Service
+- National Air Quality Monitoring Network
+- Ministry of Environment, Urbanization and Climate Change
+- State Hydraulic Works
+- Official provincial and district administration records
+
+UNITED KINGDOM:
+- Office for National Statistics
+- National Records of Scotland
+- NISRA
+- DEFRA UK-AIR
+- AURN
+- UK Health Security Agency
+- Met Office
+- NHS
+- Public Health Scotland
+- Public Health Wales
+- Northern Ireland Department of Health
+- Environment Agency
+- SEPA
+- Natural Resources Wales
+- NIEA
+
+INTERNATIONAL:
+- WHO
+- WHO Europe
+- Copernicus Climate Change Service
+- European Environment Agency
+- FAO
+- EFSA
+- OECD
+- World Bank
+- PubMed
+- Europe PMC
+- Crossref
+
+For every source store:
+- Official name
+- Dataset title
+- Source URL
+- Data access method
+- Licence
+- Data period
+- Geographic coverage
+- Spatial resolution
+- Temporal resolution
+- Date retrieved
+- Last update
+- Missing data
+- Units
+- Limitations
+
+Do not simulate successful connections.
+
+If data are not accessible, show the source link and identify the data as unavailable.
+
+==================================================
+14. INTERACTIVE GEOGRAPHICAL PROFILES
+==================================================
+
+Each selected location must open a detailed interactive profile.
+
+Examples:
+
+TÜRKİYE → YOZGAT → SORGUN
+
+Display:
+- Administrative information
+- Population where available
+- Climate
+- Air pollution
+- Water and soil
+- Available disease statistics
+- Nutrition indicators
+- Environmental exposure
+- Healthcare access
+- Regional scientific papers
+- Data coverage and sources
+
+UNITED KINGDOM → ENGLAND → NORTH WEST → MANCHESTER
+
+Display the same scientific categories using the correct English administrative geography.
+
+Every geographic profile must dynamically retrieve its own data.
+
+Do not show the same generic regional information for every city or district.
+
+Where local data are absent, clearly show the closest valid geographic level and its source.
+
+==================================================
+15. APPLICATION MODULES
+==================================================
+
+Preserve and improve the existing modules:
+
+1. Overview
+2. Map
+3. Analytics
+4. Health Profile
+5. Settings
+6. Scientific Evidence
+7. Climate and Environment
+8. Nutrition and Diseases
+9. Toxicology
+10. Medication and Environmental Health
+11. International Comparison
+12. CLIMED AI
+13. Research Center
+14. Report Export
+
+Use clean navigation and avoid overcrowding.
+
+The full map must open only in the Map section.
+
+==================================================
+16. SCIENTIFIC AI ASSISTANT
+==================================================
+
+CLIMED AI must use verified scientific records and retrieved official data.
+
+It should answer:
+- What are the main environmental health concerns in Yozgat?
+- What climate-related health risks are relevant to the Mediterranean Region?
+- What studies connect heavy metal exposure and cardiovascular disease?
+- How do PM2.5 levels compare between Türkiye and England?
+- What is known about air pollution and COPD?
+- Which UK regions have available heatwave and health indicators?
+- What research has Prof. Dr. Vugar Ali TÜRKSOY published on biomonitoring?
+- What official data are available for Manchester or Sorgun?
+
+Every evidence-based response must include citations.
+
+Distinguish official statistics, guidelines and individual scientific studies.
+
+Explain uncertainty and limitations.
+
+Never fabricate sources or statistics.
+
+Never diagnose or prescribe.
+
+==================================================
+17. FINAL TECHNICAL IMPLEMENTATION
+==================================================
+
+Inspect all existing files and implement the scientific content as structured data and interactive components.
+
+Preserve:
+- Current React architecture
+- TypeScript
+- Vite
+- Leaflet
+- Recharts
+- Existing context and state management
+- Current user profile functionality
+- Medication module
+- Translation system
+- Theme system
+
+Create reusable data and content components.
+
+Avoid duplicating information manually across pages.
+
+Implement:
+- Search
+- Filters
+- Region selection
+- Province and district selection
+- UK country and region selection
+- Interactive charts
+- Scientific article detail pages
+- Bibliography export
+- Source links
+- PDF and DOCX research export
+
+Maintain:
+- Turkish
+- English
+- French
+- Spanish
+- German
+
+Maintain:
+- Light theme
+- Dark theme
+- System default
+
+==================================================
+18. QUALITY CONTROL
+==================================================
+
+Test the actual application.
+
+Run:
+- TypeScript check
+- Production build
+- Navigation tests
+- Translation completeness tests
+- Theme tests
+- Map rendering tests
+- Province and district tests
+- UK geography tests
+- International comparison tests
+- Scientific bibliography tests
+- DOI and PMID link tests
+- Chart synchronization tests
+- Profile and medication tests
+- Export tests
+- Mobile and desktop responsive tests
+
+Do not mark a test as passed unless it was actually executed.
+
+Do not state that all Turkish districts, UK administrative areas, APIs or scientific publications are verified unless they have been checked.
+
+Do not hide missing data.
+
+==================================================
+19. FINAL RESULT
+==================================================
+
+The completed CLIMED platform must provide:
+
+- Comprehensive climate and health knowledge
+- Air pollution and disease relationships
+- Water and soil toxicology
+- Nutrition and metabolic health
+- Regional disease epidemiology
+- Seven Turkish geographical region profiles
+- Eighty-one province profiles
+- Complete current Turkish district inventory
+- Four UK constituent-country profiles
+- UK regional, city and local-authority profiles
+- International comparison
+- Verified scientific literature
+- Prof. Dr. Vugar Ali TÜRKSOY publication collection
+- Official environmental and health datasets
+- Interactive maps
+- Interactive analytics
+- Scientific citations
+- Research reports and bibliography exports
+
+Do not stop after creating page layouts.
+
+Integrate the full scientific content into the application's navigation, data models, search, maps, charts and reports.
+
+Use the existing project as the foundation.
+
+The final result must be a credible, interactive, international academic environmental health research platform.
+
+START NOW:
+First inspect the existing project. Then build the scientific knowledge base, integrate regional and international content, implement all interactive modules, and perform the final technical tests.
