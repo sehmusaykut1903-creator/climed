@@ -45,18 +45,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isMobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 lg:hidden"
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:sticky top-0 lg:top-16 z-40 h-full lg:h-[calc(100vh-4rem)] bg-white dark:bg-[#101B2D] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-300 ease-in-out ${
+        className={`fixed lg:sticky top-0 lg:top-16 z-50 lg:z-30 h-full lg:h-[calc(100vh-4rem)] bg-white dark:bg-[#101B2D] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-300 ease-in-out ${
           collapsed ? 'lg:w-20' : 'lg:w-60'
-        } ${isMobileOpen ? 'left-0 w-72' : '-left-72 lg:left-0'}`}
+        } ${isMobileOpen ? 'left-0 w-72 shadow-2xl' : '-left-72 lg:left-0'}`}
       >
         {/* Navigation Section */}
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
+          {/* Mobile Drawer Header */}
+          <div className="flex lg:hidden items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800 px-1">
+            <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white">
+              CLIMED Menü
+            </span>
+            <button
+              onClick={onCloseMobile}
+              className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Menüyü kapat"
+            >
+              ✕
+            </button>
+          </div>
+
           {/* Collapse Toggle for Desktop */}
           <div className="hidden lg:flex items-center justify-end pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
             <button
@@ -127,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Prof. Dr. Vugar Ali TÜRKSOY
             </p>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Ş. Aykut, F. N. Aykut, M. Doğan
+              Ş. Aykut, F. N. Aykut
             </p>
             <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[10px] text-slate-400">
               <span>Prototip v2.0</span>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { DemoBadge } from '../common/DemoBadge';
 import { scientificArticles, climedResearchGroupMembers } from '../../data/scientificEvidence';
+import { getKnowledgeTopicById } from '../../data/scientificKnowledgeBase';
 import { ScientificArticle } from '../../types';
 import {
   BookOpen,
@@ -12,26 +13,47 @@ import {
   ExternalLink,
   GraduationCap,
   Filter,
-  FileText,
   Copy,
   Check,
-  Tag,
-  ShieldCheck,
-  Scale,
   Users,
-  Award,
-  Calendar,
-  AlertCircle
+  FlaskConical,
+  Link2
 } from 'lucide-react';
 
+const SUPERVISOR_SUBCATEGORIES: {
+  id: 'all' | NonNullable<ScientificArticle['supervisorSubcategory']>;
+  label: string;
+}[] = [
+  { id: 'all', label: 'Tüm Danışman Alt Alanları' },
+  { id: 'drinking_water', label: 'İçme & Çeşme Suyu (Yozgat)' },
+  { id: 'heavy_metals_biomonitoring', label: 'Ağır Metal & Biyomonitörizasyon' },
+  { id: 'occupational_toxicology', label: 'Mesleki Toksikoloji' },
+  { id: 'microplastics_food_consumer', label: 'Mikroplastik & Tüketici' },
+  { id: 'nutrition_clinical', label: 'Beslenme & Klinik Çevre Tıbbı' }
+];
+
+const SUBCATEGORY_LABELS: Record<NonNullable<ScientificArticle['supervisorSubcategory']>, string> = {
+  drinking_water: 'İçme & Çeşme Suyu',
+  heavy_metals_biomonitoring: 'Ağır Metal & Biyomonitörizasyon',
+  occupational_toxicology: 'Mesleki Toksikoloji',
+  microplastics_food_consumer: 'Mikroplastik & Polimer',
+  nutrition_clinical: 'Beslenme & Klinik Çevre Tıbbı'
+};
+
 export const ScientificEvidencePage: React.FC = () => {
+  const { openKnowledgeTopic } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [selectedHierarchy, setSelectedHierarchy] = useState<string>('all');
+  const [selectedSubcategory, setSelectedSubcategory] = useState<
+    'all' | NonNullable<ScientificArticle['supervisorSubcategory']>
+  >('all');
   const [onlySupervisor, setOnlySupervisor] = useState(false);
-  const [savedArticles, setSavedArticles] = useState<string[]>(['turksoy-toxics-2025', 'air-01']);
+  const [savedArticles, setSavedArticles] = useState<string[]>(['turksoy-toxics-2025', 'turksoy-jgsi-2019', 'air-01']);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'articles' | 'research_group'>('articles');
+
+  const supervisorArticles = scientificArticles.filter((a) => a.isSupervisorWork);
 
   const topics = [
     { id: 'all', label: 'Tüm Konular (All Topics)' },
@@ -47,6 +69,7 @@ export const ScientificEvidencePage: React.FC = () => {
     { id: 'all', label: 'Tüm Kanıt Hiyerarşisi' },
     { id: 'Sistematik Derleme & Meta-Analiz', label: 'Sistematik Derleme / Meta-Analiz' },
     { id: 'Prospektif Kohort', label: 'Prospektif Kohort' },
+    { id: 'Retrospektif Kohort', label: 'Retrospektif Kohort' },
     { id: 'Vaka-Kontrol', label: 'Vaka-Kontrol' },
     { id: 'Kesitsel / Epidemiyolojik', label: 'Kesitsel / Epidemiyolojik' },
     { id: 'Ekolojik / Mekansal Analiz', label: 'Ekolojik / Mekansal Analiz' },
@@ -55,19 +78,24 @@ export const ScientificEvidencePage: React.FC = () => {
   ];
 
   const filteredArticles = scientificArticles.filter((art) => {
+    const q = searchTerm.trim().toLowerCase();
     const matchSearch =
-      art.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      art.authors.some((a) => a.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      art.doi.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (art.pmid && art.pmid.includes(searchTerm)) ||
-      art.relatedDisease.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      art.tags.some((t) => t.toLowerCase().includes(searchTerm.toLowerCase()));
+      !q ||
+      art.title.toLowerCase().includes(q) ||
+      art.authors.some((a) => a.toLowerCase().includes(q)) ||
+      (art.doi && art.doi.toLowerCase().includes(q)) ||
+      (art.pmid && art.pmid.includes(q)) ||
+      art.relatedDisease.toLowerCase().includes(q) ||
+      (art.matrixType && art.matrixType.toLowerCase().includes(q)) ||
+      art.tags.some((t) => t.toLowerCase().includes(q));
 
     const matchTopic = selectedTopic === 'all' || art.topicCategory === selectedTopic;
     const matchHierarchy = selectedHierarchy === 'all' || art.evidenceHierarchy === selectedHierarchy;
     const matchSupervisor = !onlySupervisor || art.isSupervisorWork;
+    const matchSubcategory =
+      selectedSubcategory === 'all' || art.supervisorSubcategory === selectedSubcategory;
 
-    return matchSearch && matchTopic && matchHierarchy && matchSupervisor;
+    return matchSearch && matchTopic && matchHierarchy && matchSupervisor && matchSubcategory;
   });
 
   const toggleSave = (id: string) => {
@@ -92,8 +120,10 @@ export const ScientificEvidencePage: React.FC = () => {
     const a = document.createElement('a');
     a.href = url;
     a.download = 'CLIMED_Bilimsel_Bibliyografya_APA.txt';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -112,7 +142,7 @@ export const ScientificEvidencePage: React.FC = () => {
             <DemoBadge variant="compact" />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            PubMed, Europe PMC, Crossref ve WHO IRIS ile doğrulanmış çevresel epidemiyoloji ve toksikoloji kanıt arşivi.
+            PubMed, Crossref ve hakemli dergilerle doğrulanmış çevresel epidemiyoloji, su hidrojeokimyası ve toksikoloji kanıt arşivi.
           </p>
         </div>
 
@@ -167,7 +197,7 @@ export const ScientificEvidencePage: React.FC = () => {
               CLIMED Scientific Research Group
             </h2>
             <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Bu platform, <strong>Prof. Dr. Vugar Ali TÜRKSOY</strong> danışmanlığında; araştırmacılar <strong>Şehmus AYKUT</strong>, <strong>Fatma Nur AYKUT</strong> ve <strong>Muhammet DOĞAN</strong> tarafından yürütülen çok disiplinli akademik çevresel sağlık istihbarat sistemidir. International British Congress on Interdisciplinary Scientific Research sunumu kapsamında hazırlanmaktadır.
+              Bu platform, <strong>Prof. Dr. Vugar Ali TÜRKSOY</strong> danışmanlığında; araştırmacılar <strong>Şehmus AYKUT</strong> ve <strong>Fatma Nur AYKUT</strong> tarafından yürütülen çok disiplinli akademik çevresel sağlık istihbarat sistemidir. International British Congress on Interdisciplinary Scientific Research sunumu kapsamında hazırlanmaktadır.
             </p>
           </div>
 
@@ -221,28 +251,35 @@ export const ScientificEvidencePage: React.FC = () => {
         /* Scientific Articles List */
         <div className="space-y-4">
           {/* Supervisor Highlight Card */}
-          <div className="bg-gradient-to-r from-teal-900 to-slate-900 text-white p-5 rounded-3xl border border-teal-700/50 shadow-md relative overflow-hidden">
+          <div className="bg-gradient-to-r from-teal-900 to-slate-900 text-white p-5 rounded-3xl border border-teal-700/50 shadow-md relative overflow-hidden space-y-4">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center flex-shrink-0">
                   <GraduationCap className="w-6 h-6 text-teal-300" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[10.5px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 border border-teal-400/30">
                       Proje Danışmanı ve CLIMED Çalışma Grubu
                     </span>
+                    <span className="text-[10.5px] font-mono tabular-nums px-2 py-0.5 rounded bg-white/10 text-slate-200 border border-white/15">
+                      {supervisorArticles.length} Doğrulanmış / Arşiv Yayın
+                    </span>
                   </div>
-                  <h3 className="text-lg font-bold mt-1">Prof. Dr. Vugar Ali TÜRKSOY ve Araştırma Grubu Yayınları</h3>
+                  <h3 className="text-lg font-bold mt-1">Prof. Dr. Vugar Ali TÜRKSOY Yayın Kataloğu</h3>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Toksik metaller, biyomonitörizasyon, oksidatif stres ve Türkiye sanayi bölgelerinde çevresel toksikoloji çalışmaları.
+                    İçme/çeşme suyu hidrojeokimyası (3 ayrı Yozgat çalışması), ağır metal biyomonitörizasyonu, mesleki toksikoloji, mikroplastik ve klinik çevre tıbbı.
                   </p>
                 </div>
               </div>
 
               <button
-                onClick={() => setOnlySupervisor(!onlySupervisor)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                onClick={() => {
+                  const next = !onlySupervisor;
+                  setOnlySupervisor(next);
+                  if (!next) setSelectedSubcategory('all');
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 flex-shrink-0 ${
                   onlySupervisor
                     ? 'bg-teal-400 text-slate-900 shadow-md'
                     : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
@@ -251,6 +288,38 @@ export const ScientificEvidencePage: React.FC = () => {
                 <Filter className="w-3.5 h-3.5" />
                 <span>{onlySupervisor ? 'Tüm Yayınları Göster' : 'Yalnızca Danışman Yayınları'}</span>
               </button>
+            </div>
+
+            {/* 5 Prof. Dr. Türksoy Research Subcategory Filter Chips */}
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10">
+              {SUPERVISOR_SUBCATEGORIES.map((sub) => {
+                const count =
+                  sub.id === 'all'
+                    ? supervisorArticles.length
+                    : supervisorArticles.filter((a) => a.supervisorSubcategory === sub.id).length;
+                const active = selectedSubcategory === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubcategory(sub.id);
+                      if (sub.id !== 'all') {
+                        setOnlySupervisor(true);
+                        setSelectedTopic('all');
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition flex items-center gap-1.5 border ${
+                      active
+                        ? 'bg-teal-400 text-slate-950 border-teal-300'
+                        : 'bg-white/5 hover:bg-white/15 text-slate-200 border-white/15'
+                    }`}
+                  >
+                    <span>{sub.label}</span>
+                    <span className="font-mono tabular-nums text-[10px] opacity-80">({count})</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -261,7 +330,7 @@ export const ScientificEvidencePage: React.FC = () => {
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Başlık, yazar, DOI, PMID, hastalık veya anahtar kelime ara..."
+                  placeholder="Başlık, yazar, DOI, PMID, matris türü veya anahtar kelime ara..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-teal-500"
@@ -271,7 +340,13 @@ export const ScientificEvidencePage: React.FC = () => {
               <div className="md:col-span-3">
                 <select
                   value={selectedTopic}
-                  onChange={(e) => setSelectedTopic(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedTopic(e.target.value);
+                    if (e.target.value !== 'all' && e.target.value !== 'supervisor_work') {
+                      setOnlySupervisor(false);
+                      setSelectedSubcategory('all');
+                    }
+                  }}
                   className="w-full px-3 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 outline-none"
                 >
                   {topics.map((t) => (
@@ -303,6 +378,7 @@ export const ScientificEvidencePage: React.FC = () => {
             ) : (
               filteredArticles.map((art) => {
                 const isSaved = savedArticles.includes(art.id);
+                const hasVerifiedLink = Boolean(art.sourceUrl && art.sourceUrl.trim().length > 0);
                 return (
                   <div
                     key={art.id}
@@ -316,10 +392,21 @@ export const ScientificEvidencePage: React.FC = () => {
                             CLIMED Danışman Çalışması
                           </span>
                         )}
+                        {art.supervisorSubcategory && (
+                          <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-semibold">
+                            {SUBCATEGORY_LABELS[art.supervisorSubcategory]}
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
                           {art.evidenceHierarchy}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-medium">
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-medium ${
+                            art.fullTextAvailability === 'Akademik Arşiv / Doğrulanıyor'
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20'
+                              : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          }`}
+                        >
                           {art.fullTextAvailability}
                         </span>
                       </div>
@@ -348,12 +435,49 @@ export const ScientificEvidencePage: React.FC = () => {
                       <div>
                         <strong>Dergi:</strong> <span className="italic">{art.journal}</span> ({art.year})
                       </div>
-                      <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-teal-600 dark:text-teal-400 pt-0.5">
-                        <span>DOI: {art.doi}</span>
+                      <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-[11px] text-teal-600 dark:text-teal-400 pt-0.5">
+                        {art.doi ? (
+                          <span>DOI: {art.doi}</span>
+                        ) : (
+                          <span className="text-amber-600 dark:text-amber-400">
+                            DOI: Akademik Arşiv Kaydı (Doğrulama Bekliyor)
+                          </span>
+                        )}
                         {art.pmid && <span>PMID: {art.pmid}</span>}
                         {art.pmcid && <span>PMCID: {art.pmcid}</span>}
                       </div>
                     </div>
+
+                    {/* Structured Audit Metadata: Study Design, Matrix (Env vs Bio), Sample Size */}
+                    {(art.matrixType || art.sampleSize || art.studyDesign) && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                        <div className="p-2.5 rounded-lg bg-teal-50/60 dark:bg-teal-950/25 border border-teal-200/60 dark:border-teal-800/40">
+                          <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300 uppercase flex items-center gap-1">
+                            <FlaskConical className="w-3 h-3" />
+                            Matris Türü (Çevresel / Biyolojik):
+                          </span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
+                            {art.matrixType || art.studyType}
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
+                            Çalışma Tasarımı:
+                          </span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
+                            {art.studyDesign}
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                          <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
+                            Örneklem Çerçevesi:
+                          </span>
+                          <span className="font-semibold font-mono tabular-nums text-slate-800 dark:text-slate-200 block mt-0.5">
+                            {art.sampleSize || art.countryPopulation}
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Abstract / Summary */}
                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
@@ -386,6 +510,30 @@ export const ScientificEvidencePage: React.FC = () => {
                       </div>
                     </div>
 
+                    {/* CLIMED Knowledge Base Cross-Links */}
+                    {art.relatedTopicIds && art.relatedTopicIds.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-[10.5px] font-bold text-slate-400 uppercase flex items-center gap-1 mr-1">
+                          <Link2 className="w-3 h-3" />
+                          İlişkili CLIMED Bilgi Kayıtları:
+                        </span>
+                        {art.relatedTopicIds.map((topicId) => {
+                          const topic = getKnowledgeTopicById(topicId);
+                          if (!topic) return null;
+                          return (
+                            <button
+                              key={topicId}
+                              type="button"
+                              onClick={() => openKnowledgeTopic(topicId)}
+                              className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 text-[10.5px] font-semibold transition"
+                            >
+                              {topic.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {/* Action Bar: Citation & Link */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                       <div className="flex items-center gap-2">
@@ -405,15 +553,21 @@ export const ScientificEvidencePage: React.FC = () => {
                         </button>
                       </div>
 
-                      <a
-                        href={art.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-bold hover:underline"
-                      >
-                        <span>Kaynağa Git (PubMed / DOI)</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                      {hasVerifiedLink ? (
+                        <a
+                          href={art.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-bold hover:underline"
+                        >
+                          <span>Kaynağa Git (PubMed / DOI)</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                          Akademik Arşiv Kaydı — Doğrudan DOI bağlantısı bekleniyor
+                        </span>
+                      )}
                     </div>
                   </div>
                 );
@@ -425,3 +579,4 @@ export const ScientificEvidencePage: React.FC = () => {
     </div>
   );
 };
+

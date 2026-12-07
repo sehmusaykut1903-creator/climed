@@ -59,7 +59,7 @@ export const OverviewPage: React.FC = () => {
             </div>
             <div className="text-slate-300">
               <span className="text-slate-400 block text-[11px]">Araştırma Ekibi:</span>
-              <span className="font-medium text-slate-200">Şehmus AYKUT • Fatma Nur AYKUT • Muhammet DOĞAN</span>
+              <span className="font-medium text-slate-200">Şehmus AYKUT • Fatma Nur AYKUT</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -71,7 +71,7 @@ export const OverviewPage: React.FC = () => {
               </button>
               <button
                 onClick={() => {
-                  setActiveTab('analytics');
+                  setActiveTab('analysis');
                   setAnalysisSubTab('comparison');
                 }}
                 className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center gap-1.5 border border-white/20 transition"
@@ -209,7 +209,7 @@ export const OverviewPage: React.FC = () => {
 
           <div className="pt-2 flex items-center justify-between">
             <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-              81 İl • 973 İlçe • 36 Bilimsel Gösterge
+              {allProvincesList.length} İl • {allProvincesList.reduce((acc, p) => acc + p.districts.length, 0)} İlçe • 36 Bilimsel Gösterge
             </span>
             <button
               onClick={() => setActiveTab('map')}
@@ -243,7 +243,7 @@ export const OverviewPage: React.FC = () => {
             </span>
             <button
               onClick={() => {
-                setActiveTab('analytics');
+                setActiveTab('analysis');
                 setAnalysisSubTab('comparison');
               }}
               className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition"

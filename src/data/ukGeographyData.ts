@@ -75,7 +75,7 @@ export const UK_COUNTRY_PROFILES: Record<string, CountryProfile> = {
     name: 'Scotland',
     nativeName: 'Scotland (Alba)',
     capital: 'Edinburgh',
-    population: 54799000,
+    population: 5479900,
     areaKm2: 77933,
     centerLat: 56.4907,
     centerLng: -4.2026,
@@ -908,3 +908,164 @@ export const UK_LOCAL_AUTHORITIES: UniversalAdminUnit[] = [
     }
   }
 ];
+
+export interface UkAdminSubdivision {
+  code: string;
+  name: string;
+  unitType: string;
+}
+
+export interface UkNationAdminHierarchy {
+  countryCode: 'GB-ENG' | 'GB-SCT' | 'GB-WLS' | 'GB-NIR';
+  nationNameTr: string;
+  nationNameEn: string;
+  officialUnitType: string;
+  unitCount: number;
+  statisticalAuthority: string;
+  healthAuthority: string;
+  waterRegulator: string;
+  structureNote: string;
+  units: UkAdminSubdivision[];
+}
+
+// England — All 9 Official ONS Statistical Regions
+export const UK_ENGLAND_REGIONS: UkAdminSubdivision[] = [
+  { code: 'E12000001', name: 'North East', unitType: 'Statistical Region' },
+  { code: 'E12000002', name: 'North West', unitType: 'Statistical Region' },
+  { code: 'E12000003', name: 'Yorkshire and The Humber', unitType: 'Statistical Region' },
+  { code: 'E12000004', name: 'East Midlands', unitType: 'Statistical Region' },
+  { code: 'E12000005', name: 'West Midlands', unitType: 'Statistical Region' },
+  { code: 'E12000006', name: 'East of England', unitType: 'Statistical Region' },
+  { code: 'E12000007', name: 'London', unitType: 'Statistical Region' },
+  { code: 'E12000008', name: 'South East', unitType: 'Statistical Region' },
+  { code: 'E12000009', name: 'South West', unitType: 'Statistical Region' }
+];
+
+// Scotland — All 32 Official NRS Council Areas
+export const UK_SCOTLAND_COUNCIL_AREAS: UkAdminSubdivision[] = [
+  { code: 'S12000033', name: 'Aberdeen City', unitType: 'Council Area' },
+  { code: 'S12000034', name: 'Aberdeenshire', unitType: 'Council Area' },
+  { code: 'S12000041', name: 'Angus', unitType: 'Council Area' },
+  { code: 'S12000035', name: 'Argyll and Bute', unitType: 'Council Area' },
+  { code: 'S12000036', name: 'City of Edinburgh', unitType: 'Council Area' },
+  { code: 'S12000005', name: 'Clackmannanshire', unitType: 'Council Area' },
+  { code: 'S12000006', name: 'Dumfries and Galloway', unitType: 'Council Area' },
+  { code: 'S12000042', name: 'Dundee City', unitType: 'Council Area' },
+  { code: 'S12000008', name: 'East Ayrshire', unitType: 'Council Area' },
+  { code: 'S12000045', name: 'East Dunbartonshire', unitType: 'Council Area' },
+  { code: 'S12000010', name: 'East Lothian', unitType: 'Council Area' },
+  { code: 'S12000011', name: 'East Renfrewshire', unitType: 'Council Area' },
+  { code: 'S12000014', name: 'Falkirk', unitType: 'Council Area' },
+  { code: 'S12000047', name: 'Fife', unitType: 'Council Area' },
+  { code: 'S12000049', name: 'Glasgow City', unitType: 'Council Area' },
+  { code: 'S12000017', name: 'Highland', unitType: 'Council Area' },
+  { code: 'S12000018', name: 'Inverclyde', unitType: 'Council Area' },
+  { code: 'S12000019', name: 'Midlothian', unitType: 'Council Area' },
+  { code: 'S12000020', name: 'Moray', unitType: 'Council Area' },
+  { code: 'S12000013', name: 'Na h-Eileanan an Iar', unitType: 'Council Area' },
+  { code: 'S12000021', name: 'North Ayrshire', unitType: 'Council Area' },
+  { code: 'S12000050', name: 'North Lanarkshire', unitType: 'Council Area' },
+  { code: 'S12000023', name: 'Orkney Islands', unitType: 'Council Area' },
+  { code: 'S12000048', name: 'Perth and Kinross', unitType: 'Council Area' },
+  { code: 'S12000038', name: 'Renfrewshire', unitType: 'Council Area' },
+  { code: 'S12000026', name: 'Scottish Borders', unitType: 'Council Area' },
+  { code: 'S12000027', name: 'Shetland Islands', unitType: 'Council Area' },
+  { code: 'S12000028', name: 'South Ayrshire', unitType: 'Council Area' },
+  { code: 'S12000029', name: 'South Lanarkshire', unitType: 'Council Area' },
+  { code: 'S12000030', name: 'Stirling', unitType: 'Council Area' },
+  { code: 'S12000039', name: 'West Dunbartonshire', unitType: 'Council Area' },
+  { code: 'S12000040', name: 'West Lothian', unitType: 'Council Area' }
+];
+
+// Wales — All 22 Official StatsWales Principal Areas
+export const UK_WALES_PRINCIPAL_AREAS: UkAdminSubdivision[] = [
+  { code: 'W06000019', name: 'Blaenau Gwent', unitType: 'Principal Area' },
+  { code: 'W06000013', name: 'Bridgend', unitType: 'Principal Area' },
+  { code: 'W06000018', name: 'Caerphilly', unitType: 'Principal Area' },
+  { code: 'W06000015', name: 'Cardiff', unitType: 'Principal Area' },
+  { code: 'W06000010', name: 'Carmarthenshire', unitType: 'Principal Area' },
+  { code: 'W06000008', name: 'Ceredigion', unitType: 'Principal Area' },
+  { code: 'W06000003', name: 'Conwy', unitType: 'Principal Area' },
+  { code: 'W06000004', name: 'Denbighshire', unitType: 'Principal Area' },
+  { code: 'W06000005', name: 'Flintshire', unitType: 'Principal Area' },
+  { code: 'W06000002', name: 'Gwynedd', unitType: 'Principal Area' },
+  { code: 'W06000001', name: 'Isle of Anglesey', unitType: 'Principal Area' },
+  { code: 'W06000024', name: 'Merthyr Tydfil', unitType: 'Principal Area' },
+  { code: 'W06000021', name: 'Monmouthshire', unitType: 'Principal Area' },
+  { code: 'W06000012', name: 'Neath Port Talbot', unitType: 'Principal Area' },
+  { code: 'W06000022', name: 'Newport', unitType: 'Principal Area' },
+  { code: 'W06000009', name: 'Pembrokeshire', unitType: 'Principal Area' },
+  { code: 'W06000023', name: 'Powys', unitType: 'Principal Area' },
+  { code: 'W06000016', name: 'Rhondda Cynon Taf', unitType: 'Principal Area' },
+  { code: 'W06000011', name: 'Swansea', unitType: 'Principal Area' },
+  { code: 'W06000020', name: 'Torfaen', unitType: 'Principal Area' },
+  { code: 'W06000014', name: 'Vale of Glamorgan', unitType: 'Principal Area' },
+  { code: 'W06000006', name: 'Wrexham', unitType: 'Principal Area' }
+];
+
+// Northern Ireland — All 11 Official NISRA Local Government Districts
+export const UK_NORTHERN_IRELAND_DISTRICTS: UkAdminSubdivision[] = [
+  { code: 'N09000001', name: 'Antrim and Newtownabbey', unitType: 'Local Government District' },
+  { code: 'N09000011', name: 'Ards and North Down', unitType: 'Local Government District' },
+  { code: 'N09000002', name: 'Armagh City, Banbridge and Craigavon', unitType: 'Local Government District' },
+  { code: 'N09000003', name: 'Belfast', unitType: 'Local Government District' },
+  { code: 'N09000004', name: 'Causeway Coast and Glens', unitType: 'Local Government District' },
+  { code: 'N09000005', name: 'Derry City and Strabane', unitType: 'Local Government District' },
+  { code: 'N09000006', name: 'Fermanagh and Omagh', unitType: 'Local Government District' },
+  { code: 'N09000007', name: 'Lisburn and Castlereagh', unitType: 'Local Government District' },
+  { code: 'N09000008', name: 'Mid and East Antrim', unitType: 'Local Government District' },
+  { code: 'N09000009', name: 'Mid Ulster', unitType: 'Local Government District' },
+  { code: 'N09000010', name: 'Newry, Mourne and Down', unitType: 'Local Government District' }
+];
+
+export const UK_ADMIN_HIERARCHY: UkNationAdminHierarchy[] = [
+  {
+    countryCode: 'GB-ENG',
+    nationNameTr: 'İngiltere',
+    nationNameEn: 'England',
+    officialUnitType: '9 İstatistiksel Bölge (ONS Regions — Altında UTLA/LTLA, MSOA/LSOA)',
+    unitCount: UK_ENGLAND_REGIONS.length,
+    statisticalAuthority: 'Office for National Statistics (ONS)',
+    healthAuthority: 'Office for Health Improvement and Disparities (OHID) & UKHSA',
+    waterRegulator: 'Drinking Water Inspectorate (DWI)',
+    structureNote: 'Türkiye\'nin İl/İlçe yapısına birebir karşılık gelmez; 9 istatistiksel bölge altında birleşik/iki kademeli yerel otoriteler ve küçük alan (LSOA/MSOA) birimleri bulunur.',
+    units: UK_ENGLAND_REGIONS
+  },
+  {
+    countryCode: 'GB-SCT',
+    nationNameTr: 'İskoçya',
+    nationNameEn: 'Scotland',
+    officialUnitType: '32 Konsey Alanı (Council Areas — Tek Kademeli Yerel Yönetim)',
+    unitCount: UK_SCOTLAND_COUNCIL_AREAS.length,
+    statisticalAuthority: 'National Records of Scotland (NRS)',
+    healthAuthority: 'Public Health Scotland (PHS) & 14 NHS Health Boards',
+    waterRegulator: 'Drinking Water Quality Regulator for Scotland (DWQR)',
+    structureNote: '32 tek kademeli konsey alanı (Council Areas) ile 14 bölgesel NHS Sağlık Kurulu üzerinden bağımsız İskoç sağlık ve su sürveyansı yürütülür.',
+    units: UK_SCOTLAND_COUNCIL_AREAS
+  },
+  {
+    countryCode: 'GB-WLS',
+    nationNameTr: 'Galler',
+    nationNameEn: 'Wales',
+    officialUnitType: '22 Temel İdari Alan (Principal Areas / Unitary Authorities)',
+    unitCount: UK_WALES_PRINCIPAL_AREAS.length,
+    statisticalAuthority: 'StatsWales (Welsh Government) & ONS',
+    healthAuthority: 'Public Health Wales (PHW) & 7 Local Health Boards',
+    waterRegulator: 'Drinking Water Inspectorate (DWI Wales)',
+    structureNote: '22 Principal Area (County & County Borough) tek kademeli idari birimdir; özel içme suyu kaynaklarının payı İngiltere\'ye kıyasla yüksektir.',
+    units: UK_WALES_PRINCIPAL_AREAS
+  },
+  {
+    countryCode: 'GB-NIR',
+    nationNameTr: 'Kuzey İrlanda',
+    nationNameEn: 'Northern Ireland',
+    officialUnitType: '11 Yerel Yönetim Bölgesi (Local Government Districts — LGD)',
+    unitCount: UK_NORTHERN_IRELAND_DISTRICTS.length,
+    statisticalAuthority: 'Northern Ireland Statistics and Research Agency (NISRA)',
+    healthAuthority: 'Public Health Agency Northern Ireland (PHA NI)',
+    waterRegulator: 'Department of Agriculture, Environment and Rural Affairs (DAERA / DWI NI)',
+    structureNote: '11 Local Government District (LGD) yapısı kullanılır; su güvenliği DAERA/DWI NI tarafından kamusal ve özel kaynaklar ayrılarak raporlanır.',
+    units: UK_NORTHERN_IRELAND_DISTRICTS
+  }
+];
+

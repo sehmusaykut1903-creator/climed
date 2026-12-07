@@ -23,7 +23,7 @@ export const DemoBadge: React.FC<DemoBadgeProps> = ({
           </span>
         </div>
         <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 flex-shrink-0">
-          PROTOTYPE v1.2
+          PROTOTYPE v2.0
         </span>
       </div>
     );
@@ -35,7 +35,7 @@ export const DemoBadge: React.FC<DemoBadgeProps> = ({
         title="Bu veri gösterim (demo) amaçlıdır, resmî tanı teşkil etmez."
         className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[9.5px] font-mono font-semibold rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 ${className}`}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
         DEMO
       </span>
     );

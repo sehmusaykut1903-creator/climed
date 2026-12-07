@@ -6,7 +6,7 @@ export const translations: Record<AppLanguage, Record<string, string>> = {
     appFullName: 'Climate, Environment, Medicine & Individualized Health',
     appSubTitle: 'Türkiye Entegre Çevresel ve Bireysel Sağlık İstihbarat Platformu',
     academicSupervisor: 'Proje Danışmanı: Prof. Dr. Vugar Ali TÜRKSOY',
-    researchTeam: 'Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN',
+    researchTeam: 'Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT',
     demoNotice: 'GÖSTERİM VERİSİ (DEMO DATA): Bu sistem akademik bir araştırma prototipidir. Veriler gösterim ve bilimsel analiz amaçlı olup resmî klinik teşhis veya bireysel tıbbi tedavi yerine geçmez.',
 
     // Navigation Tabs
@@ -100,7 +100,7 @@ export const translations: Record<AppLanguage, Record<string, string>> = {
     appFullName: 'Climate, Environment, Medicine & Individualized Health',
     appSubTitle: 'An Integrated Environmental Health Intelligence Platform for Türkiye',
     academicSupervisor: 'Project Supervisor: Prof. Dr. Vugar Ali TÜRKSOY',
-    researchTeam: 'Research Team: Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN',
+    researchTeam: 'Research Team: Şehmus AYKUT, Fatma Nur AYKUT',
     demoNotice: 'DEMO DATA: This system is an academic research prototype. Data is for scientific demonstration and does not substitute for official clinical diagnosis or medical care.',
 
     navOverview: 'Overview',
@@ -184,7 +184,7 @@ export const translations: Record<AppLanguage, Record<string, string>> = {
     appFullName: 'Climate, Environment, Medicine & Individualized Health',
     appSubTitle: 'Plateforme intégrée d\'intelligence en santé environnementale pour la Turquie',
     academicSupervisor: 'Superviseur académique : Prof. Dr. Vugar Ali TÜRKSOY',
-    researchTeam: 'Équipe de recherche : Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN',
+    researchTeam: 'Équipe de recherche : Şehmus AYKUT, Fatma Nur AYKUT',
     demoNotice: 'DONNÉES DE DÉMONSTRATION : Ce système est un prototype de recherche académique. Les données sont indicatives et ne constituent pas un avis médical.',
 
     navOverview: 'Aperçu',
@@ -268,7 +268,7 @@ export const translations: Record<AppLanguage, Record<string, string>> = {
     appFullName: 'Climate, Environment, Medicine & Individualized Health',
     appSubTitle: 'Plataforma integrada de inteligencia en salud ambiental para Turquía',
     academicSupervisor: 'Supervisor académico: Prof. Dr. Vugar Ali TÜRKSOY',
-    researchTeam: 'Equipo de investigación: Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN',
+    researchTeam: 'Equipo de investigación: Şehmus AYKUT, Fatma Nur AYKUT',
     demoNotice: 'DATOS DE DEMOSTRACIÓN: Este sistema es un prototipo de investigación académica. Los datos no constituyen un diagnóstico médico.',
 
     navOverview: 'Resumen',
@@ -352,7 +352,7 @@ export const translations: Record<AppLanguage, Record<string, string>> = {
     appFullName: 'Climate, Environment, Medicine & Individualized Health',
     appSubTitle: 'Integrierte Umwelt- und persönliche Gesundheitsplattform für die Türkei',
     academicSupervisor: 'Wissenschaftliche Leitung: Prof. Dr. Vugar Ali TÜRKSOY',
-    researchTeam: 'Forschungsteam: Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN',
+    researchTeam: 'Forschungsteam: Şehmus AYKUT, Fatma Nur AYKUT',
     demoNotice: 'DEMODATEN: Akademischer Forschungsprototyp. Die Daten stellen keine medizinische Diagnose oder Therapieempfehlung dar.',
 
     navOverview: 'Übersicht',

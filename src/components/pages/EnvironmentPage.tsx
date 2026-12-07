@@ -8,17 +8,14 @@ import {
   Droplets,
   Layers,
   Activity,
-  AlertTriangle,
-  Info,
-  Calendar,
   Flame,
-  ShieldCheck,
-  TrendingUp,
-  MapPin
+  MapPin,
+  BookOpen,
+  ArrowUpRight
 } from 'lucide-react';
 
 export const EnvironmentPage: React.FC = () => {
-  const { selectedProvince } = useApp();
+  const { selectedProvince, openKnowledgeTopic, openRegionProfile } = useApp();
   const [activeCategory, setActiveCategory] = useState<'climate' | 'air' | 'water' | 'soil'>('air');
 
   // Synthetic trend arrays
@@ -40,7 +37,6 @@ export const EnvironmentPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner Notice */}
       <DemoBadge variant="banner" />
 
       {/* Header */}
@@ -57,11 +53,18 @@ export const EnvironmentPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
           <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-teal-600" />
             Seçili İl: <strong className="text-teal-600 dark:text-teal-400">{selectedProvince.name}</strong>
           </span>
+          <button
+            onClick={() => openRegionProfile(selectedProvince.region)}
+            className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-500/40 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            {selectedProvince.region} Bölge Profili
+          </button>
         </div>
       </div>
 
@@ -73,8 +76,8 @@ export const EnvironmentPage: React.FC = () => {
           return (
             <button
               key={cat.id}
-              onClick={() => setActiveCategory(cat.id as any)}
-              className={`p-3 rounded-2xl border text-left transition flex items-center justify-between ${
+              onClick={() => setActiveCategory(cat.id as 'climate' | 'air' | 'water' | 'soil')}
+              className={`p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer ${
                 isActive
                   ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white border-transparent shadow-md shadow-teal-500/20'
                   : 'bg-white dark:bg-[#17263D] border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50'
@@ -103,61 +106,61 @@ export const EnvironmentPage: React.FC = () => {
             {[
               {
                 name: 'PM2.5',
+                topicId: 'topic-pm25',
                 fullName: 'İnce Partikül Madde (<2.5 µm)',
                 val: selectedProvince.indicators.pm25,
                 unit: 'µg/m³',
-                limit: '5 µg/m³ (WHO Yıllık Kılavuzu)',
+                limit: '5 µg/m³ yıllık · 15 µg/m³ 24-saat (DSÖ 2021)',
                 status: selectedProvince.indicators.pm25 > 25 ? 'Kritik Seviye' : 'Orta Seviye',
                 source: 'UHKİA Sürekli İzleme Ağı',
-                date: selectedProvince.lastUpdated,
                 res: 'İlçe / İstasyon Bazlı',
                 explanation: 'Alveollere kadar derinlemesine penetre olan partiküller vasküler endotel hasarına ve sistemik yangıya neden olur.'
               },
               {
                 name: 'PM10',
+                topicId: 'topic-pm10',
                 fullName: 'Kaba Partikül Madde (<10 µm)',
                 val: selectedProvince.indicators.pm10,
                 unit: 'µg/m³',
-                limit: '15 µg/m³ (WHO Kılavuzu)',
+                limit: '15 µg/m³ yıllık · 45 µg/m³ 24-saat (DSÖ 2021)',
                 status: selectedProvince.indicators.pm10 > 50 ? 'Yüksek' : 'Kabul Edilebilir',
                 source: 'ÇŞİDB Sensör İstasyonu',
-                date: selectedProvince.lastUpdated,
                 res: 'İstasyon Bazlı',
                 explanation: 'Üst solunum yollarını irrite eder, KOAH ve astım alevlenmelerinde hastaneye acil yatışları tetikler.'
               },
               {
                 name: 'NO2',
+                topicId: 'topic-no2',
                 fullName: 'Azot Dioksit',
                 val: selectedProvince.indicators.no2,
                 unit: 'µg/m³',
-                limit: '25 µg/m³ (WHO Kılavuzu)',
+                limit: '10 µg/m³ yıllık · 25 µg/m³ 24-saat (DSÖ 2021)',
                 status: selectedProvince.indicators.no2 > 40 ? 'Trafik Yoğunluğu' : 'Normal',
                 source: 'Trafik & Şehir İstasyonları',
-                date: selectedProvince.lastUpdated,
                 res: 'Kentsel Grid',
                 explanation: 'Fosil yakıt ve taşıt egzozlarından kaynaklanır; bronşiyal mukozada hiperreaktiviteye yol açar.'
               },
               {
                 name: 'O3',
+                topicId: 'topic-ozone-o3',
                 fullName: 'Yer Seviyesi Ozon',
                 val: selectedProvince.indicators.o3,
                 unit: 'µg/m³',
-                limit: '60 µg/m³ (8 saatlik tepe)',
+                limit: '60 µg/m³ zirve mevsim · 100 µg/m³ 8-saat (DSÖ 2021)',
                 status: selectedProvince.indicators.o3 > 50 ? 'Güneş Işığı Zirvesi' : 'Düşük',
                 source: 'Fotokimyasal Ölçüm Ağı',
-                date: selectedProvince.lastUpdated,
                 res: 'Bölgesel Model',
                 explanation: 'Güneş ışığı ve azot oksitlerin tepkimesiyle oluşur; sıcak öğle saatlerinde solunum kapasitesini kısıtlar.'
               },
               {
                 name: 'SO2',
+                topicId: 'topic-so2',
                 fullName: 'Kükürt Dioksit',
                 val: selectedProvince.indicators.so2,
                 unit: 'µg/m³',
-                limit: '40 µg/m³ (24 saatlik tepe)',
+                limit: '40 µg/m³ 24-saat · 500 µg/m³ 10-dk (DSÖ 2021)',
                 status: selectedProvince.indicators.so2 > 20 ? 'Sanayi/Kömür Kaynaklı' : 'Düşük',
                 source: 'Sanayi İzleme İstasyonları',
-                date: selectedProvince.lastUpdated,
                 res: 'Noktasal Sensör',
                 explanation: 'Kömürlü termik santraller ve kalitesiz ısınma yakıtlarından kaynaklanır; asit yağmuru ve mukozal tahriş yapar.'
               }
@@ -171,7 +174,7 @@ export const EnvironmentPage: React.FC = () => {
                     <span className="text-base font-black text-slate-900 dark:text-white">
                       {pollutant.name}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-300">
                       {pollutant.status}
                     </span>
                   </div>
@@ -179,7 +182,7 @@ export const EnvironmentPage: React.FC = () => {
                 </div>
 
                 <div className="my-1">
-                  <div className="text-2xl font-black text-teal-600 dark:text-teal-400 font-mono">
+                  <div className="text-2xl font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums">
                     {pollutant.val} <span className="text-xs font-normal text-slate-400">{pollutant.unit}</span>
                   </div>
                   <div className="text-[10px] text-slate-500 mt-1">Eşik: {pollutant.limit}</div>
@@ -189,10 +192,18 @@ export const EnvironmentPage: React.FC = () => {
                   {pollutant.explanation}
                 </p>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[9.5px] text-slate-400 space-y-0.5">
-                  <div>Kaynak: <strong>{pollutant.source}</strong></div>
-                  <div>Çözünürlük: {pollutant.res}</div>
-                  <div>Güvenilirlik: <span className="text-emerald-500 font-bold">Yüksek</span></div>
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                  <div className="text-[9.5px] text-slate-400 space-y-0.5">
+                    <div>Kaynak: <strong>{pollutant.source}</strong></div>
+                    <div>Çözünürlük: {pollutant.res}</div>
+                  </div>
+                  <button
+                    onClick={() => openKnowledgeTopic(pollutant.topicId)}
+                    className="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-950/50 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-[11px] font-semibold text-teal-700 dark:text-teal-300 transition cursor-pointer"
+                  >
+                    <span>Bilimsel Dosyayı Aç</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             ))}
@@ -223,54 +234,70 @@ export const EnvironmentPage: React.FC = () => {
         </div>
       )}
 
-      {/* Category B: Climate (Temperature, Humidity, Heatwaves, Extreme Weather) */}
+      {/* Category B: Climate */}
       {activeCategory === 'climate' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white dark:bg-[#17263D] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-rose-500 font-bold text-sm">
-                <Flame className="w-4 h-4" /> Sıcak Dalgası ve Ekstrem Isı İndeksi
-              </div>
-              <div className="text-3xl font-black text-slate-900 dark:text-white font-mono">
-                {selectedProvince.indicators.heatwave_index} <span className="text-sm font-normal text-slate-400">/ 5.0 Kategori</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Gözlem periyodunda 35°C üzerindeki ardışık gün sayısı ve gece minimum sıcaklıkların 22°C altına inmemesiyle hesaplanan termal yük katsayısı.
-              </p>
-              <div className="text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                Kaynak: MGM & Copernicus Climate Change Service (ERA5)
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-[#17263D] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-cyan-500 font-bold text-sm">
-                <Droplets className="w-4 h-4" /> Meteorolojik Kuraklık İndeksi (SPI)
-              </div>
-              <div className="text-3xl font-black text-slate-900 dark:text-white font-mono">
-                {selectedProvince.indicators.drought_spi} <span className="text-sm font-normal text-amber-500 font-sans font-bold">Kuraklık İndeksi</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Standartlaştırılmış Yağış İndeksi (SPI 12 Aylık): Tarımsal rekolte ve yeraltı su seviyelerindeki düşüşün su kaynakları üzerindeki yükü.
-              </p>
-              <div className="text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                Kaynak: MGM Hidrometeoroloji Dairesi Raporları
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-[#17263D] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-indigo-500 font-bold text-sm">
-                <Activity className="w-4 h-4" /> Termal Konfor & Evrensel İklim İndeksi (UTCI)
-              </div>
-              <div className="text-3xl font-black text-slate-900 dark:text-white font-mono">
-                {selectedProvince.indicators.utci_thermal}°C <span className="text-xs font-normal text-slate-400">Hissedilen</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Rüzgar hızı, radyasyon ve %{selectedProvince.indicators.humidity} bağıl nem hesaba katılarak vücut çekirdek sıcaklığındaki ısı depolama oranı.
-              </p>
-              <div className="text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                Kaynak: ECMWF Termal Biyoklimatoloji Katmanı
-              </div>
-            </div>
+            {[
+              {
+                title: 'Sıcak Dalgası ve Ekstrem Isı İndeksi',
+                topicId: 'topic-heatwaves',
+                icon: Flame,
+                iconClass: 'text-rose-500',
+                val: `${selectedProvince.indicators.heatwave_index}`,
+                unit: '/ 5.0 Kategori',
+                desc: 'Gözlem periyodunda 35°C üzerindeki ardışık gün sayısı ve gece minimum sıcaklıkların 22°C altına inmemesiyle hesaplanan termal yük katsayısı.',
+                src: 'MGM & Copernicus Climate Change Service (ERA5)'
+              },
+              {
+                title: 'Meteorolojik Kuraklık İndeksi (SPI)',
+                topicId: 'topic-drought-water-stress',
+                icon: Droplets,
+                iconClass: 'text-cyan-500',
+                val: `${selectedProvince.indicators.drought_spi}`,
+                unit: 'SPI-12',
+                desc: 'Standartlaştırılmış Yağış İndeksi (SPI 12 Aylık): Tarımsal rekolte ve yeraltı su seviyelerindeki düşüşün su kaynakları üzerindeki yükü.',
+                src: 'MGM Hidrometeoroloji Dairesi Raporları'
+              },
+              {
+                title: 'Termal Konfor & Evrensel İklim İndeksi (UTCI)',
+                topicId: 'topic-thermal-stress-utci-wbgt',
+                icon: Activity,
+                iconClass: 'text-indigo-500',
+                val: `${selectedProvince.indicators.utci_thermal}°C`,
+                unit: 'Hissedilen',
+                desc: `Rüzgar hızı, radyasyon ve %${selectedProvince.indicators.humidity} bağıl nem hesaba katılarak vücut çekirdek sıcaklığındaki ısı depolama oranı.`,
+                src: 'ECMWF Termal Biyoklimatoloji Katmanı'
+              }
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.topicId}
+                  className="bg-white dark:bg-[#17263D] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-2.5">
+                    <div className={`flex items-center gap-2 font-bold text-sm ${card.iconClass}`}>
+                      <Icon className="w-4 h-4" /> {card.title}
+                    </div>
+                    <div className="text-3xl font-black text-slate-900 dark:text-white font-mono tabular-nums">
+                      {card.val} <span className="text-xs font-normal text-slate-400">{card.unit}</span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{card.desc}</p>
+                  </div>
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    <div className="text-[10px] text-slate-400">Kaynak: {card.src}</div>
+                    <button
+                      onClick={() => openKnowledgeTopic(card.topicId)}
+                      className="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-950/50 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-xs font-semibold text-teal-700 dark:text-teal-300 transition cursor-pointer"
+                    >
+                      <span>Bilimsel Mekanizma & Eşikler</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -283,23 +310,56 @@ export const EnvironmentPage: React.FC = () => {
               İçme Suyu, Havza Parametreleri ve Ağır Metal İzleme
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Devlet Su İşleri (DSİ) ve İl Halk Sağlığı Laboratuvarları standart numune analizleri (Gösterim Verisi).
+              Devlet Su İşleri (DSİ) ve İl Halk Sağlığı Laboratuvarları standart numune analizleri — çevresel su matrisi ile insan biyomonitörizasyonu ayrımlı bilgi dosyalarına bağlıdır.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { name: 'Arsenik (As)', val: '2.4 µg/L', limit: '< 10 µg/L (İnsani Tüketim Standartı)', status: 'Güvenli Eşikte' },
-                { name: 'Kurşun (Pb)', val: '1.8 µg/L', limit: '< 10 µg/L', status: 'Düşük Düzey' },
-                { name: 'Nitrat (NO3)', val: '12.6 mg/L', limit: '< 50 mg/L', status: 'Tarımsal Drenaj Normal' },
-                { name: 'Koliform Bakteri', val: '0 KOB/100 mL', limit: '0 KOB (Mikrobiyolojik Sıfır)', status: 'Dezenfekte / Negatif' },
+                {
+                  name: 'Arsenik (As)',
+                  topicId: 'topic-arsenic-as',
+                  val: `${selectedProvince.indicators.arsenic ?? 2.6} µg/L`,
+                  limit: '< 10 µg/L (DSÖ / İnsani Tüketim)',
+                  status: (selectedProvince.indicators.arsenic ?? 2.6) > 7 ? 'İzleme Gerekli' : 'Güvenli Eşikte'
+                },
+                {
+                  name: 'Kurşun (Pb)',
+                  topicId: 'topic-lead-pb',
+                  val: `${selectedProvince.indicators.lead ?? 2.1} µg/L`,
+                  limit: '< 10 µg/L (İçme Suyu)',
+                  status: (selectedProvince.indicators.lead ?? 2.1) > 4.5 ? 'Orta Düzey' : 'Düşük Düzey'
+                },
+                {
+                  name: 'Yeraltı Suyu & Nitrat / PFAS',
+                  topicId: 'topic-groundwater-runoff',
+                  val: `${selectedProvince.indicators.water_chemicals ?? 29} / 100`,
+                  limit: '< 40 İndeks · NO3 < 50 mg/L',
+                  status: (selectedProvince.indicators.water_chemicals ?? 29) > 40 ? 'Sanayi Baskısı' : 'Normal Aralık'
+                },
+                {
+                  name: 'İçme Suyu Mikrobiyolojisi (WQI)',
+                  topicId: 'topic-water-microbiology',
+                  val: `${selectedProvince.indicators.water_quality ?? 78} / 100`,
+                  limit: 'E. coli: 0 CFU / 100 mL',
+                  status: (selectedProvince.indicators.water_quality ?? 78) >= 80 ? 'Yüksek Kalite' : 'Orta-İyi Düzey'
+                },
               ].map((item) => (
-                <div key={item.name} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{item.name}</span>
-                  <div className="text-lg font-black text-teal-600 dark:text-teal-400 font-mono my-1">{item.val}</div>
-                  <span className="text-[10px] text-slate-400 block">{item.limit}</span>
-                  <span className="inline-block mt-2 text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                    {item.status}
-                  </span>
+                <div key={item.name} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex flex-col justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{item.name}</span>
+                    <div className="text-lg font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums my-1">{item.val}</div>
+                    <span className="text-[10px] text-slate-400 block">{item.limit}</span>
+                    <span className="inline-block mt-2 text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                      {item.status}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => openKnowledgeTopic(item.topicId)}
+                    className="w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-[11px] font-semibold text-teal-700 dark:text-teal-300 transition cursor-pointer"
+                  >
+                    <span>Toksikoloji Dosyası</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </button>
                 </div>
               ))}
             </div>
@@ -324,35 +384,65 @@ export const EnvironmentPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Kadmiyum (Cd) & Böbrek Yükü</span>
-                <p className="text-xs text-slate-500 mt-1">
-                  Gübreleme ve fosfat madenciliği kaynaklı birikim; proksimal tübül fonksiyon bozukluğu riskiyle ilişkilendirilir.
-                </p>
-                <div className="mt-2 text-xs font-mono font-bold text-teal-600">
-                  Bölgesel Risk Katsayısı: 1.8 (Orta)
+              {[
+                {
+                  title: 'Kadmiyum (Cd) & Böbrek Yükü',
+                  topicId: 'topic-cadmium-cd',
+                  desc: 'Gübreleme ve fosfat madenciliği kaynaklı birikim; proksimal tübül fonksiyon bozukluğu riskiyle ilişkilendirilir.',
+                  metric: `${selectedProvince.name} Kadmiyum: ${selectedProvince.indicators.cadmium ?? 1.1} µg/L (${(selectedProvince.indicators.cadmium ?? 1.1) > 2 ? 'Yüksek İzlem' : 'Orta'})`
+                },
+                {
+                  title: 'Kurşun (Pb) & Nörotoksisite',
+                  topicId: 'topic-lead-pb',
+                  desc: 'Eski endüstriyel tesis civarında toprak ve toz biyomonitörizasyonu; çocuk gelişiminde hassas izlem gerektirir.',
+                  metric: `${selectedProvince.name} Kurşun: ${selectedProvince.indicators.lead ?? 2.1} µg/dL (${(selectedProvince.indicators.lead ?? 2.1) > 4 ? 'Hassas Gruplar' : 'Düşük-Orta'})`
+                },
+                {
+                  title: 'Toprak Kontaminasyonu, Pestisit & Mikroplastik',
+                  topicId: 'topic-soil-contamination',
+                  desc: 'Organofosfat ve endüstriyel kalıntıların yüzey akışıyla tarım topraklarına ve içme suyu rezervuarlarına taşınma riski.',
+                  metric: `Toprak Yükü: ${selectedProvince.indicators.soil_contamination ?? 2.4} / 5 • Kalite: ${selectedProvince.indicators.soil_quality ?? 69}/100`
+                }
+              ].map((card) => (
+                <div key={card.topicId} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{card.title}</span>
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">{card.desc}</p>
+                    <div className="mt-2 text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
+                      {card.metric}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => openKnowledgeTopic(card.topicId)}
+                    className="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-xs font-semibold text-teal-700 dark:text-teal-300 transition cursor-pointer"
+                  >
+                    <span>Biyobelirteç & Toksikoloji Dosyası</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              </div>
+              ))}
+            </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Kurşun (Pb) & Nörotoksisite</span>
-                <p className="text-xs text-slate-500 mt-1">
-                  Eski endüstriyel tesis civarında toprak ve toz biyomonitörizasyonu; çocuk gelişiminde hassas izlem gerektirir.
-                </p>
-                <div className="mt-2 text-xs font-mono font-bold text-teal-600">
-                  Bölgesel Risk Katsayısı: 2.1 (Hassas Gruplar)
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Pestisit Kalıntıları & Endokrin</span>
-                <p className="text-xs text-slate-500 mt-1">
-                  Organofosfat ve triazol kalıntılarının yüzey akışıyla içme suyu rezervuarlarına taşınma riski.
-                </p>
-                <div className="mt-2 text-xs font-mono font-bold text-emerald-600">
-                  Bölgesel Risk Katsayısı: 1.2 (Düşük)
-                </div>
-              </div>
+            {/* Extra Quick Links to Emerging Toxicology Records */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-semibold text-slate-500">Diğer Toksikoloji Dosyaları:</span>
+              {[
+                { id: 'topic-mercury-hg', label: 'Cıva (Hg)' },
+                { id: 'topic-nickel-ni', label: 'Nikel (Ni)' },
+                { id: 'topic-chromium-cr', label: 'Krom (Cr VI)' },
+                { id: 'topic-pesticides', label: 'Pestisitler' },
+                { id: 'topic-pfas', label: 'PFAS' },
+                { id: 'topic-microplastics', label: 'Mikroplastikler' }
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => openKnowledgeTopic(item.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-950/50 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer"
+                >
+                  {item.label}
+                  <ArrowUpRight className="w-3 h-3 text-teal-600" />
+                </button>
+              ))}
             </div>
           </div>
         </div>

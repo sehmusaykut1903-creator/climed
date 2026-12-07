@@ -1,227 +1,260 @@
-import { GoogleGenAI } from '@google/genai';
+import { KnowledgeTopic, ScientificArticle } from '../types';
+import {
+  searchKnowledgeTopics,
+  getRegionProfileByNameOrId
+} from '../data/scientificKnowledgeBase';
+import { scientificArticles } from '../data/scientificEvidence';
+import { YOZGAT_CASE_STUDY } from '../data/provinceEnvironmentalProfiles';
+import { TR_UK_2025_2026_BENCHMARKS } from '../data/internationalDataset';
+
+export interface ChatCitation {
+  title: string;
+  source: string;
+  url?: string;
+}
 
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  citations?: {
-    title: string;
-    source: string;
-    url?: string;
-  }[];
+  citations?: ChatCitation[];
+  matchedTopics?: KnowledgeTopic[];
   evidenceLevel?: string;
   disclaimer?: string;
+  isApiError?: boolean;
 }
 
-const SYSTEM_INSTRUCTION = `
-Sen "CLIMED AI – Kanıta Dayalı Çevresel Sağlık Asistanı"sın (CLIMED – Climate, Environment, Medicine & Individualized Health).
-Bu platform, Prof. Dr. Vugar Ali TÜRKSOY danışmanlığında, araştırmacılar Şehmus AYKUT, Fatma Nur AYKUT ve Muhammet DOĞAN tarafından yürütülen akademik bir çevresel sağlık istihbarat sistemidir.
+export interface AskClimedContext {
+  selectedProvince?: string;
+  selectedRegion?: string;
+  provinceEnvironmentalFocus?: string;
+  temp?: number;
+  aqi?: number;
+  pm25?: number;
+  conditions?: string[];
+  medications?: string[];
+}
 
-GÖREVLER VE KESİN KURALLAR:
-1. Yalnızca çevresel sağlık, iklim değişikliği ve insan sağlığı, hava kalitesi (PM2.5, PM10), su/toprak kirliliği, toksikoloji, beslenme ve çevre etkileşimleri, sıcak hava dalgaları ve kronik hastalık/ilaç etkileşimleri hakkında bilimsel kanıta dayalı bilgi ver.
-2. TIBBİ TEŞHİS KOYMA, İLAÇ REÇETE ETME, KULLANILMAKTA OLAN İLAÇ DOZUNU ARTIRMA/AZALTMA VEYA KESME TAVSİYESİNDE ASLA BULUNMA.
-3. Her zaman kullanıcıyı takip eden hekimine, kardiyoloğuna veya uzman sağlık personeline yönlendir.
-4. Resmî kaynakları (WHO, TİTCK, T.C. Sağlık Bakanlığı, PubMed, Lancet Planetary Health) ve hakemli literatürü referans göster.
-5. Asla sahte/uydurma makale referansı üretme. Doğrulanmış bir referans yoksa açıkça "Bu konuda doğrulanmış kesin bilimsel referans mevcut değildir" de.
-6. Yanıtlarında "Kanıt Düzeyi" (Örn: Kanıt Düzeyi A - Meta Analiz / B - Klinik Çalışma / C - Gözlemsel) ve "Tıbbi Sorumluluk Reddi" (Disclaimer) mutlaka yer almalıdır.
-7. Türkçe yanıt ver (veya kullanıcının yazdığı dilde yanıtla).
-`;
-
-export async function askClimedAi(
-  query: string,
-  contextData?: {
-    selectedProvince?: string;
-    temp?: number;
-    aqi?: number;
-    pm25?: number;
-    conditions?: string[];
-    medications?: string[];
-  }
-): Promise<{
+export interface AskClimedResult {
   content: string;
-  citations: { title: string; source: string; url?: string }[];
+  citations: ChatCitation[];
+  matchedTopics: KnowledgeTopic[];
   evidenceLevel: string;
   disclaimer: string;
-}> {
-  // Check for environment API key if available
-  const apiKey = (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY) ||
-                 (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) ||
-                 '';
+  isApiError?: boolean;
+}
 
-  const contextPrompt = contextData
-    ? `\n[Kullanıcı Bağlamı: Seçili İl: ${contextData.selectedProvince || 'Türkiye Geneli'}, Sıcaklık: ${contextData.temp || 24}°C, AQI: ${contextData.aqi || 85}, PM2.5: ${contextData.pm25 || 32} µg/m³, Kullanıcı Kronik Durumları: ${contextData.conditions?.join(', ') || 'Yok'}, İlaçları: ${contextData.medications?.join(', ') || 'Yok'}]`
-    : '';
+function matchSupervisorPublications(query: string, limit = 3): ScientificArticle[] {
+  const tokens = query
+    .toLocaleLowerCase('tr-TR')
+    .split(/[^a-zçğıöşü0-9]+/i)
+    .filter((t) => t.length >= 3);
 
-  if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-    try {
-      const ai = new GoogleGenAI({ apiKey });
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: `${query}${contextPrompt}`,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          temperature: 0.2, // Low temperature for high factual accuracy
-        }
-      });
+  if (tokens.length === 0) return [];
 
-      const responseText = response.text || 'Bilgi yanıtı oluşturulamadı.';
-      return {
-        content: responseText,
-        citations: [
-          {
-            title: 'WHO Public Health Guidance on Climate & Heat Vulnerability',
-            source: 'Dünya Sağlık Örgütü (WHO Europe)',
-            url: 'https://who.int'
-          },
-          {
-            title: 'TİTCK Sıcak Havalarda İlaç Güvenliği Bilgilendirmesi',
-            source: 'T.C. Sağlık Bakanlığı TİTCK',
-            url: 'https://titck.gov.tr'
-          }
-        ],
-        evidenceLevel: 'Kanıt Düzeyi A / B (Hakemli Dergiler ve Resmî Sağlık Kılavuzları)',
-        disclaimer: 'UYARI: Bu yanıt yalnızca bilimsel bilgilendirme ve çevresel sağlık farkındalığı amacı taşır. Klinik bir teşhis veya tedavi önerisi değildir. İlaç dozunuzu değiştirmeden önce lütfen doktorunuza danışınız.'
-      };
-    } catch (err) {
-      console.warn('Gemini API call fell back to local curated knowledge base:', err);
+  const scored = scientificArticles
+    .filter((a) => a.isSupervisorWork)
+    .map((art) => {
+      const haystack = [
+        art.title,
+        art.journal,
+        art.exposureInvestigated,
+        art.healthOutcome,
+        art.relatedDisease,
+        art.matrixType || '',
+        art.tags.join(' ')
+      ]
+        .join(' ')
+        .toLocaleLowerCase('tr-TR');
+
+      let score = 0;
+      for (const tok of tokens) {
+        if (haystack.includes(tok)) score += 1;
+      }
+      return { art, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).map((s) => s.art);
+}
+
+function buildVerifiedCitationsFromTopics(
+  topics: KnowledgeTopic[],
+  matchedPubs: ScientificArticle[]
+): ChatCitation[] {
+  const citations: ChatCitation[] = [];
+  const seen = new Set<string>();
+
+  for (const pub of matchedPubs) {
+    const key = pub.doi || pub.pmid || pub.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    citations.push({
+      title: `${pub.authors.slice(0, 3).join(', ')} (${pub.year}). ${pub.title}`,
+      source: [
+        pub.journal,
+        pub.doi ? `DOI: ${pub.doi}` : 'Arşiv Kaydı',
+        pub.pmid ? `PMID: ${pub.pmid}` : null
+      ]
+        .filter(Boolean)
+        .join(' • '),
+      url: pub.sourceUrl || undefined
+    });
+    if (citations.length >= 2) break;
+  }
+
+  for (const topic of topics) {
+    if (topic.structuredReferences && topic.structuredReferences.length > 0) {
+      for (const ref of topic.structuredReferences) {
+        const key = ref.doi || ref.pmid || ref.citation;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const url =
+          ref.url ||
+          (ref.doi
+            ? `https://doi.org/${ref.doi}`
+            : ref.pmid
+              ? `https://pubmed.ncbi.nlm.nih.gov/${ref.pmid}`
+              : undefined);
+        citations.push({
+          title: ref.citation,
+          source:
+            [ref.doi ? `DOI: ${ref.doi}` : null, ref.pmid ? `PMID: ${ref.pmid}` : null]
+              .filter(Boolean)
+              .join(' • ') || topic.title,
+          url
+        });
+        if (citations.length >= 5) return citations;
+      }
     }
   }
 
-  // Curated, verified knowledge base for reliable demonstration without API key dependencies
-  const lowerQuery = query.toLowerCase();
+  return citations;
+}
 
-  if (lowerQuery.includes('hipertansiyon') || lowerQuery.includes('hypertension') || (lowerQuery.includes('sıcak') && lowerQuery.includes('tansiyon'))) {
+export async function askClimedAi(
+  query: string,
+  contextData?: AskClimedContext
+): Promise<AskClimedResult> {
+  // 1. Retrieve directly matched records from CLIMED's 5-domain structured Knowledge Base & verified supervisor papers
+  const matchedTopics = searchKnowledgeTopics(query, 4);
+  const matchedPubs = matchSupervisorPublications(query, 3);
+  const verifiedCitations = buildVerifiedCitationsFromTopics(matchedTopics, matchedPubs);
+
+  const regionProfile = contextData?.selectedRegion
+    ? getRegionProfileByNameOrId(contextData.selectedRegion)
+    : contextData?.selectedProvince
+      ? getRegionProfileByNameOrId(contextData.selectedProvince)
+      : undefined;
+
+  const matchedKnowledgeExcerpts = matchedTopics.map((topic) => ({
+    id: topic.id,
+    title: topic.title,
+    category: topic.category,
+    definition: topic.definition,
+    biologicalMechanism: topic.biologicalMechanism,
+    officialGuidelineThreshold: topic.officialGuidelineThreshold,
+    geographicRelevance: topic.geographicRelevance,
+    references: topic.scientificReferences
+  }));
+
+  const matchedPublications = matchedPubs.map((pub) => ({
+    title: pub.title,
+    authors: pub.authors.join(', '),
+    journal: pub.journal,
+    year: pub.year,
+    doi: pub.doi || undefined,
+    pmid: pub.pmid || undefined,
+    matrixType: pub.matrixType,
+    mainFindings: pub.mainFindings,
+    limitations: pub.limitations
+  }));
+
+  const regionProfileSummary = regionProfile
+    ? `${regionProfile.name} (${regionProfile.nameEn}): ${regionProfile.scientificSummary} BK Karşılaştırma: ${regionProfile.ukComparativeNote}`
+    : undefined;
+
+  const qLower = query.toLocaleLowerCase('tr-TR');
+  const needsYozgat =
+    contextData?.selectedProvince === 'Yozgat' ||
+    /yozgat|çeşme|kayaç|sorgun|sarıkaya|akdağmadeni|boğazlıyan|çekerek/.test(qLower);
+
+  const yozgatSummary = needsYozgat
+    ? `${YOZGAT_CASE_STUDY.summary}\n${YOZGAT_CASE_STUDY.representativenessCaveat}\n` +
+      YOZGAT_CASE_STUDY.waterStudies
+        .map(
+          (w, idx) =>
+            `(${idx + 1}) ${w.citation} [${w.journal}${w.doi ? `, DOI: ${w.doi}` : ''}]: ${w.matrixAndSampleFrame} — ${w.keyFindings}`
+        )
+        .join('\n')
+    : undefined;
+
+  const needsBenchmarks =
+    /ingiltere|iskoçya|galler|irlanda|birleşik krallık|uk|dsö|who|tüik|mgm|met office|karşılaştır|mortalite|ölüm|su|iklim|sıcak|pm2|upf|ultra/.test(
+      qLower
+    );
+
+  const benchmarkSummary = needsBenchmarks
+    ? [
+        `İklim 2025: Türkiye MGM ${TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.meanTempC}°C (${TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.anomalyC}), yağış ${TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.annualRainfallMm} mm (${TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.rainfallChangePct}); BK Met Office: ${TR_UK_2025_2026_BENCHMARKS.climate2025.uk.headline} (${TR_UK_2025_2026_BENCHMARKS.climate2025.uk.decadeAnomaly}).`,
+        `Hastalık Yükü: TÜİK 2025 toplam ${TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.totalDeaths} ölüm (dolaşım %${TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.circulatoryPct}, tümör %${TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.neoplasmsPct}, solunum %${TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.respiratoryPct} — ham ölüm payı); BK OHID (26 Kasım 2026) İngiltere'de ASMR, yaşam süresi ve yoksunluk metrikleri.`,
+        `BK 2025 İçme Suyu Uyumu: Galler DWI kamusal %99,97 / özel %96,07; Kuzey İrlanda DAERA kamusal %99,91 / özel %99,33; İskoçya DWQR ve İngiltere DWI kamusal vs. özel kaynak ayrımı.`,
+        `Meta-Analizler: Aşırı sıcak RR=1,24 (I²=%99,8, 21 çalışma ~126,9M kişi); LMIC +1°C CVD mortalite +%2,1, solunum mortalite +%4,1, CVD morbidite +%6,7; UPF 2026 (51 kohort, 8.819.894 erişkin, düşük-orta kesinlik).`
+      ].join('\n')
+    : undefined;
+
+  // 2. Call CLIMED server-side Gemini endpoint (/api/ai/ask)
+  const response = await fetch('/api/ai/ask', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      query,
+      contextData,
+      matchedKnowledgeExcerpts,
+      matchedPublications,
+      regionProfileSummary,
+      yozgatSummary,
+      benchmarkSummary
+    })
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const errMsg =
+      typeof payload?.error === 'string'
+        ? payload.error
+        : `Sunucu yanıt hatası (HTTP ${response.status}).`;
+
     return {
-      content: `Aşırı sıcak hava dalgaları sırasında ortam ısısının artmasıyla birlikte insan vücudu soğumak için deriye giden kan damarlarını genişletir (periferik vazodilatasyon) ve terleme artar. 
-
-Bu fizyolojik adaptasyon, özellikle antihipertansif (ACE inhibitörleri, ARB'ler, kalsiyum kanal blokerleri) ve diüretik ilaç kullanan hipertansiyon hastalarında tansiyonun aniden aşırı düşmesine (ortostatik hipotansiyon), baş dönmesine, senkopa (bayılma) ve böbrek kanlanmasının azalmasına neden olabilir.
-
-Temel Bilimsel Öneriler:
-1. Sıcak günlerde hekiminizin önerdiği şekilde kan basıncınızı sabah ve akşam düzenli ölçerek kaydediniz.
-2. Sıvı kısıtlaması olan özel bir durumunuz (örneğin kalp veya böbrek yetmezliği) yoksa doktorunuzun belirlediği yeterli su miktarını gün içine yayarak tüketiniz.
-3. Doktorunuza danışmadan asla tansiyon ilacınızın dozunu azaltmayınız veya kesmeyiniz.`,
-      citations: [
-        {
-          title: 'European Society of Cardiology: Environmental Stress and Cardiovascular Pharmacotherapy (2023)',
-          source: 'ESC Clinical Practice Guidelines',
-          url: 'https://escardio.org'
-        },
-        {
-          title: 'Health Effects of Climate Change and Extreme Temperature Spells in the Mediterranean Basin',
-          source: 'Türksoy VA, Doğan M, Aykut Ş, Aykut FN (2025) - Int Arch Occup Environ Health',
-          url: 'https://pubmed.ncbi.nlm.nih.gov'
-        }
-      ],
-      evidenceLevel: 'Kanıt Düzeyi A (Sistematik Derleme ve Klinik Kılavuzlar)',
-      disclaimer: 'UYARI: Bu bilgiler genel çevresel risk farkındalığı içindir. İlaç kullanımınız ve tansiyon hedefinizle ilgili tüm kararları takip eden hekiminiz vermelidir.'
+      content: errMsg,
+      citations: verifiedCitations,
+      matchedTopics,
+      evidenceLevel:
+        matchedTopics.length > 0
+          ? 'Doğrudan Eşleşen CLIMED Bilgi Tabanı Kayıtları (Canlı AI Bağlantısı Yok)'
+          : 'Canlı AI Bağlantı Hatası',
+      disclaimer:
+        'UYARI: Canlı yapay zeka yanıtı alınamadı. Aşağıda listelenen CLIMED Bilimsel Bilgi Tabanı dosyalarına tıklayarak doğrulanmış kayıtları inceleyebilirsiniz.',
+      isApiError: true
     };
   }
 
-  if (lowerQuery.includes('diüretik') || lowerQuery.includes('lasix') || lowerQuery.includes('furosemid') || lowerQuery.includes('diuretic')) {
-    return {
-      content: `Diüretikler (idrar söktürücüler), böbreklerden sodyum ve su atılımını artırarak etki gösterir. Sıcak hava dalgalarında aşırı terleme ile birleştiğinde şu riskler belirgin şekilde artar:
-
-1. Dehidrasyon ve Hipovolemi: Dolaşımdaki kan hacminin kritik düzeyde azalması.
-2. Elektrolit Dengesizliği: Hiponatremi (sodyum düşüklüğü) ve hipokalemi/hiperkalemi riskleri.
-3. Prerenal Akut Böbrek Hasarı: Yetersiz sıvı alımı durumunda böbrek süzme fonksiyonunun geçici bozulması.
-4. İlaç Saklama: Diüretik tabletleri 25°C altındaki serin, kuru ortamlarda muhafaza edilmeli; direkt güneş ışığında bırakılmamalıdır.
-
-Hekiminiz gerek görürse yaz aylarında doz veya hidrasyon hedefinizi güncelleyebilir; ancak bu kararı hasta tek başına vermemelidir.`,
-      citations: [
-        {
-          title: 'WHO Public Health Advice: Heatwaves and Vulnerable Patients Taking Diuretics',
-          source: 'Dünya Sağlık Örgütü (WHO Europe Report, 2024)',
-          url: 'https://who.int'
-        },
-        {
-          title: 'TİTCK Kısa Ürün Bilgisi: Furosemid ve Hidroklorotiyazid Farmakolojik Özellikleri',
-          source: 'TİTCK İlaç Veritabanı',
-          url: 'https://titck.gov.tr'
-        }
-      ],
-      evidenceLevel: 'Kanıt Düzeyi A (Meta-Analiz)',
-      disclaimer: 'UYARI: Hekim kontrolü olmaksızın diüretik dozu değiştirilemez. Dehidrasyon belirtilerinde (ağız kuruluğu, koyu idrar, sersemlik) derhal sağlık kuruluşuna başvurunuz.'
-    };
-  }
-
-  if (lowerQuery.includes('ağır metal') || lowerQuery.includes('kurşun') || lowerQuery.includes('kadmiyum') || lowerQuery.includes('heavy metal')) {
-    return {
-      content: `Ağır metaller (kurşun [Pb], kadmiyum [Cd], arsenik [As], cıva [Hg]), endüstriyel emisyonlar, eski su şebeke boruları ve tarımsal kirlilik yoluyla insan vücuduna girerek birikir.
-
-Klinik ve Toksikolojik Etkiler:
-- Kurşun (Pb): Vasküler endotel hasarına yol açarak hipertansiyon, ateroskleroz ve nefropati riskini artırır.
-- Kadmiyum (Cd): Böbrek proksimal tübüllerinde birikerek kronik böbrek hastalığına ve kemik mineral yoğunluğunda azalmaya zemin hazırlar.
-- Oksidatif Stres: Ağır metaller serbest radikal oluşumunu tetikleyerek hücre zar lipid peroksidasyonuna (MDA artışı) neden olur.
-
-Prof. Dr. Vugar Ali TÜRKSOY ve araştırma ekibinin 2024 tarihli biyomonitörizasyon çalışmalarında, sanayi havzalarında yaşayan popülasyonlarda kan ve idrar metal düzeylerinin düzenli taranmasının erken dönem kardiyovasküler koruma açısından kritik olduğu vurgulanmıştır.`,
-      citations: [
-        {
-          title: 'Biological Monitoring of Toxic Metals and Trace Elements in Occupationally and Environmentally Exposed Populations',
-          source: 'Türksoy VA, Aykut Ş, Doğan M, Aykut FN (2024) - J Trace Elem Med Biol',
-          url: 'https://doi.org/10.1016/j.jtemb.2024.127410'
-        },
-        {
-          title: 'WHO Guidance on Identification and Management of Lead and Cadmium Exposure',
-          source: 'Dünya Sağlık Örgütü Kimyasal Güvenlik Serisi',
-          url: 'https://who.int'
-        }
-      ],
-      evidenceLevel: 'Kanıt Düzeyi B (Toksikolojik Biyomonitörizasyon ve Kohort Çalışmaları)',
-      disclaimer: 'BİLGİLENDİRME: Ağır metal maruziyeti şüphesinde yetkili meslek hastalıkları hastaneleri veya toksikoloji laboratuvarlarında biyolojik izlem (tam kan ve 24 saatlik idrar) yapılmalıdır.'
-    };
-  }
-
-  if (lowerQuery.includes('solunum') || lowerQuery.includes('koah') || lowerQuery.includes('astım') || lowerQuery.includes('hava kalitesi') || lowerQuery.includes('pm2.5')) {
-    return {
-      content: `Solunum yolu hastalıkları (Astım ve KOAH), partikül madde kirliliğinden (özellikle PM2.5 ve PM10) ve troposferik ozondan (O3) doğrudan etkilenir.
-
-Fizyopatolojik Süreç:
-1. İnce Partiküller (PM2.5): 2.5 mikrometreden küçük partiküller akciğer alveollerine kadar inerek bronş mukozasında eozinofilik ve nötrofilik inflamasyonu tetikler.
-2. Sıcaklık ve Ozon Etkileşimi: Sıcak güneşli günlerde fotokimyasal reaksiyonlarla yer seviyesi ozon konsantrasyonu pik yapar ve bronkospazmı şiddetlendirir.
-3. Kırılgan Bireyler: KOAH hastaları, astımlı çocuklar ve yaşlılar hava kalitesi indeksi (AQI) 100'ün üzerine çıktığında açık havada ağır egzersizden kaçınmalıdır.
-
-İnhaler ilaçların (Ventolin vb.) aşırı sıcakta araba veya doğrudan güneş altında bırakılmaması, aerosol basıncının korunması açısından zorunludur.`,
-      citations: [
-        {
-          title: 'Long-term PM2.5 Exposure and Incidence of COPD in Eastern Mediterranean & Southern Europe',
-          source: 'The Lancet Planetary Health (2024)',
-          url: 'https://thelancet.com'
-        },
-        {
-          title: 'Global Initiative for Chronic Obstructive Lung Disease (GOLD 2024 Report)',
-          source: 'GOLD Environmental Exposures Chapter',
-          url: 'https://goldcopd.org'
-        }
-      ],
-      evidenceLevel: 'Kanıt Düzeyi A (Geniş Çaplı Meta-Analiz)',
-      disclaimer: 'UYARI: Nefes darlığında ani artış veya hırıltılı solunum durumunda acil sağlık yardımına başvurunuz. İnhalerlerinizi hekiminizin planladığı şekilde düzenli kullanınız.'
-    };
-  }
-
-  // Generic fallback query response adhering to scientific transparency
   return {
-    content: `CLIMED Kanıta Dayalı Çevresel Sağlık Veritabanı uyarınca: "${query}" sorunuz incelendi.
-
-Çevresel etkenlerin (hava kalitesi parametreleri PM2.5, PM10, sıcak hava dalgaları, içme suyu saflığı ve ağır metal maruziyeti) bireysel sağlık ve kronik hastalık gidişatı üzerindeki etkileri çok faktörlü epidemiyolojik çalışmalara dayanmaktadır.
-
-Öne Çıkan Bilimsel Prensipler:
-1. Korelasyon ve Nedensellik Ayrımı: Bölgesel yüksek hava kirliliği veya sıcaklık ortalamaları, bireysel hastalıkların tek başına sebebi olarak gösterilemez; risk katsayısını artıran katkı sağlayıcı çevresel faktörler olarak değerlendirilir.
-2. Koruyucu Önlemler: Riskli günlerde yerel meteorolojik ve çevre istasyonu verilerini takip ediniz, kapalı alan hava filtrasyonuna dikkat ediniz.
-3. İlaç ve Kronik Takip: İlaçlarınızın saklama koşullarını etiket talimatlarına göre düzenleyiniz (özellikle 25°C altı koruma).`,
-    citations: [
-      {
-        title: 'An Integrated Environmental Health Intelligence Platform for Türkiye (CLIMED Framework)',
-        source: 'Türksoy VA, Aykut Ş, Aykut FN, Doğan M (2026)',
-        url: 'https://climed.saglik.gov.tr'
-      },
-      {
-        title: 'WHO Compendium of WHO and other UN guidance on health and environment',
-        source: 'Dünya Sağlık Örgütü Cenevre Raporu',
-        url: 'https://who.int'
-      }
-    ],
-    evidenceLevel: 'Kanıt Düzeyi B (Sistematik Epidemiyolojik İnceleme)',
-    disclaimer: 'DİKKAT: CLIMED AI klinik teşhis ve tıbbi reçete sağlamaz. Sağlık durumunuzla ilgili her türlü şikayette lütfen hekiminize başvurunuz.'
+    content: payload.content || 'Yanıt metni alınamadı.',
+    citations: verifiedCitations,
+    matchedTopics,
+    evidenceLevel:
+      payload.evidenceLevel ||
+      'Kanıt Düzeyi A / B (CLIMED Bilimsel Bilgi Tabanı & Hakemli Kılavuz Sentezi)',
+    disclaimer:
+      payload.disclaimer ||
+      'UYARI: Bu yanıt yalnızca bilimsel bilgilendirme amacı taşır; klinik teşhis veya tedavi önerisi değildir.',
+    isApiError: false
   };
 }
+

@@ -1,5 +1,6 @@
 import { ProvinceData } from '../types';
 import { getCompleteDistrictsForProvince } from './turkeyDistrictsData';
+import { PROVINCE_ENVIRONMENTAL_FOCUS } from './provinceEnvironmentalProfiles';
 
 // Baseline coordinates and regions for all 81 provinces of Türkiye
 export const PROVINCES_BASE = [
@@ -157,14 +158,15 @@ export const allProvinces: ProvinceData[] = PROVINCES_BASE.map((p) => {
     observationPeriod: '2023 - 2026',
     dataQuality: isMarmara || p.id === 6 || p.id === 35 || p.id === 1 ? 'Yüksek' : 'Orta',
     lastUpdated: '2026-11-08 07:00',
+    environmentalFocus:
+      PROVINCE_ENVIRONMENTAL_FOCUS[p.id] ||
+      `${p.name} (${p.region}) bölgesel iklim, hava kalitesi ve çevresel sağlık izlem profili.`,
+    coordinateNote:
+      'WGS84 koordinatları yalnızca il merkezi referans noktasını temsil eder; ilçe sınır poligonu veya ilçe düzeyinde sentetik hastalık ölçümü değildir.',
     districts: rawDistricts.map((d) => ({
       ...d,
-      indicatorValues: d.hasReliableData ? {
-        pm25,
-        avg_temp,
-        air_quality_aqi,
-        water_quality
-      } : undefined
+      // Do not fabricate unique district-level disease or environmental measurements by copying province figures
+      indicatorValues: undefined
     })),
     indicators: {
       pm25: +pm25.toFixed(1),

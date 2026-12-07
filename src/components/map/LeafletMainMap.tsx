@@ -38,6 +38,7 @@ interface TileProviderDef {
   url: string;
   overlayUrl?: string;
   attribution: string;
+  plainAttribution: string;
   maxZoom: number;
   subdomains?: string | string[];
 }
@@ -48,7 +49,8 @@ const TILE_PROVIDERS: Record<MapTileMode, TileProviderDef> = {
     id: 'street',
     name: 'Normal Harita',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution: '&copy; OpenStreetMap contributors',
+    plainAttribution: '© OpenStreetMap contributors',
     maxZoom: 19,
     subdomains: ['a', 'b', 'c']
   },
@@ -56,7 +58,8 @@ const TILE_PROVIDERS: Record<MapTileMode, TileProviderDef> = {
     id: 'satellite',
     name: 'Uydu Görünümü',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+    attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics, GIS User Community',
+    plainAttribution: 'Tiles © Esri — World Imagery',
     maxZoom: 18
   },
   satellite_labels: {
@@ -64,14 +67,16 @@ const TILE_PROVIDERS: Record<MapTileMode, TileProviderDef> = {
     name: 'Uydu + Etiketler',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     overlayUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Imagery + Boundaries & Places Overlay',
+    attribution: 'Tiles &copy; Esri &mdash; Imagery + Boundaries & Places',
+    plainAttribution: 'Tiles © Esri — Imagery + Boundaries & Places',
     maxZoom: 18
   },
   topo: {
     id: 'topo',
     name: 'Arazi / Topografik',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, METI',
+    attribution: 'Tiles &copy; Esri &mdash; World Topographic Map',
+    plainAttribution: 'Tiles © Esri — World Topographic Map',
     maxZoom: 18
   }
 };
@@ -113,16 +118,21 @@ export const LeafletMainMap: React.FC = () => {
   const [isInspectorMode, setIsInspectorMode] = useState<boolean>(false);
   const [inspectedCoord, setInspectedCoord] = useState<{ lat: number; lng: number } | null>(null);
 
+  const mapTileModeRef = useRef<MapTileMode>(mapTileMode);
+  mapTileModeRef.current = mapTileMode;
+  const fallbackTriggeredRef = useRef<boolean>(false);
+
   // Color calculation based on indicator meta
+  // Note: indicators with `invert: true` already define lowColor as high-risk (red) and highColor as ideal (green),
+  // so mapping ratio directly to lowColor -> midColor -> highColor produces the accurate semantic scale.
   const getColor = useCallback((val: number): string => {
-    const { min, max, lowColor, midColor, highColor, invert } = currentIndicatorMeta.colorScale;
+    const { min, max, lowColor, midColor, highColor } = currentIndicatorMeta.colorScale;
     const clamped = Math.max(min, Math.min(max, val));
     const ratio = (clamped - min) / (max - min || 1);
-    const effectiveRatio = invert ? 1 - ratio : ratio;
 
-    if (effectiveRatio < 0.35) {
+    if (ratio < 0.35) {
       return lowColor;
-    } else if (effectiveRatio < 0.70) {
+    } else if (ratio < 0.70) {
       return midColor;
     } else {
       return highColor;
@@ -135,6 +145,7 @@ export const LeafletMainMap: React.FC = () => {
     if (!map) return;
 
     const provider = TILE_PROVIDERS[mode] || TILE_PROVIDERS.street;
+    fallbackTriggeredRef.current = false;
 
     // Remove existing overlay if any
     if (overlayTileLayerRef.current) {
@@ -142,31 +153,29 @@ export const LeafletMainMap: React.FC = () => {
       overlayTileLayerRef.current = null;
     }
 
-    // Update or create base layer
+    // Replace base layer cleanly so subdomains and maxZoom always match
     if (baseTileLayerRef.current) {
-      baseTileLayerRef.current.setUrl(provider.url);
-      baseTileLayerRef.current.options.maxZoom = provider.maxZoom;
-      if (provider.subdomains) {
-        baseTileLayerRef.current.options.subdomains = provider.subdomains;
-      }
-    } else {
-      const baseLayer = L.tileLayer(provider.url, {
-        maxZoom: provider.maxZoom,
-        subdomains: provider.subdomains || 'abc',
-        attribution: provider.attribution
-      });
-
-      baseLayer.on('tileerror', () => {
-        // Automatic reliable fallback to OpenStreetMap if satellite or external service fails
-        if (mode !== 'street') {
-          console.warn(`Tile provider ${mode} failed, falling back to OSM Street`);
-          baseLayer.setUrl(TILE_PROVIDERS.street.url);
-        }
-      });
-
-      baseLayer.addTo(map);
-      baseTileLayerRef.current = baseLayer;
+      map.removeLayer(baseTileLayerRef.current);
+      baseTileLayerRef.current = null;
     }
+
+    const baseLayer = L.tileLayer(provider.url, {
+      maxZoom: provider.maxZoom,
+      subdomains: provider.subdomains || 'abc',
+      attribution: provider.attribution
+    });
+
+    baseLayer.on('tileerror', () => {
+      if (mode !== 'street' && !fallbackTriggeredRef.current) {
+        fallbackTriggeredRef.current = true;
+        console.warn(`Tile provider ${mode} failed, falling back to OSM Street`);
+        baseLayer.setUrl(TILE_PROVIDERS.street.url);
+      }
+    });
+
+    baseLayer.addTo(map);
+    baseLayer.bringToBack();
+    baseTileLayerRef.current = baseLayer;
 
     // Add overlay if configured (e.g. satellite + labels)
     if (provider.overlayUrl) {
@@ -200,8 +209,17 @@ export const LeafletMainMap: React.FC = () => {
       }
 
       const isUk = selectedCountry.startsWith('GB');
-      const initialCenter: L.LatLngExpression = isUk ? [54.5, -3.0] : [39.1, 35.3];
-      const initialZoom = isUk ? 6 : 6;
+      const ukCenters: Record<string, { center: L.LatLngExpression; zoom: number }> = {
+        'GB': { center: [54.5, -2.8], zoom: 6 },
+        'GB-ENG': { center: [52.6, -1.5], zoom: 6 },
+        'GB-SCT': { center: [56.5, -4.2], zoom: 6 },
+        'GB-WLS': { center: [52.2, -3.7], zoom: 7 },
+        'GB-NIR': { center: [54.6, -6.5], zoom: 8 }
+      };
+      const initialCenter: L.LatLngExpression = isUk
+        ? (ukCenters[selectedCountry]?.center || [54.5, -2.8])
+        : [39.1, 35.3];
+      const initialZoom = isUk ? (ukCenters[selectedCountry]?.zoom || 6) : 6;
 
       const map = L.map(container, {
         center: initialCenter,
@@ -212,8 +230,10 @@ export const LeafletMainMap: React.FC = () => {
         attributionControl: false
       });
 
-      // Apply initial tile layers
-      const provider = TILE_PROVIDERS[mapTileMode] || TILE_PROVIDERS.street;
+      // Apply initial tile layers using ref so mode changes don't destroy the map
+      const activeMode = mapTileModeRef.current;
+      const provider = TILE_PROVIDERS[activeMode] || TILE_PROVIDERS.street;
+      fallbackTriggeredRef.current = false;
       const baseLayer = L.tileLayer(provider.url, {
         maxZoom: provider.maxZoom,
         subdomains: provider.subdomains || 'abc',
@@ -221,7 +241,10 @@ export const LeafletMainMap: React.FC = () => {
       });
 
       baseLayer.on('tileerror', () => {
-        baseLayer.setUrl(TILE_PROVIDERS.street.url);
+        if (activeMode !== 'street' && !fallbackTriggeredRef.current) {
+          fallbackTriggeredRef.current = true;
+          baseLayer.setUrl(TILE_PROVIDERS.street.url);
+        }
       });
 
       baseLayer.addTo(map);
@@ -265,7 +288,7 @@ export const LeafletMainMap: React.FC = () => {
       setMapError('Açık harita altyapısı başlatılırken bir sorun oluştu.');
       setIsLoading(false);
     }
-  }, [selectedCountry, mapTileMode]);
+  }, [selectedCountry]);
 
   // Run initialization
   useEffect(() => {
@@ -505,7 +528,7 @@ export const LeafletMainMap: React.FC = () => {
           : '<span style="background: rgba(245,158,11,0.2); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700;">Model / Grid Analizi</span>';
 
         const popupContent = `
-          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px;">
+          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 240px; max-width: 290px;">
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 4px;">
               <strong style="font-size: 14px; color: #fff;">${prov.name} (${prov.plate})</strong>
               <span style="font-size: 10px; color: #5eead4; text-transform: uppercase;">${prov.region}</span>
@@ -515,15 +538,16 @@ export const LeafletMainMap: React.FC = () => {
                 <span style="font-size: 10.5px; color: #94a3b8;">${currentIndicatorMeta.name}</span>
                 ${statusBadge}
               </div>
-              <span style="font-size: 20px; font-weight: 800; color: ${color}; display: block; margin-top: 2px;">
+              <span style="font-size: 20px; font-weight: 800; color: ${color}; display: block; margin-top: 2px; font-variant-numeric: tabular-nums;">
                 ${val} ${currentIndicatorMeta.unit}
               </span>
             </div>
+            ${prov.environmentalFocus ? `<div style="font-size: 10.5px; color: #e2e8f0; background: rgba(20,184,166,0.12); border: 1px solid rgba(20,184,166,0.28); padding: 6px 8px; border-radius: 7px; margin-bottom: 6px; line-height: 1.4;"><strong style="color: #5eead4;">İl Çevresel Odağı:</strong> ${prov.environmentalFocus}</div>` : ''}
             <div style="font-size: 10.5px; color: #cbd5e1; line-height: 1.45;">
               <div>• <strong>Veri Kaynağı:</strong> ${prov.dataSource}</div>
               <div>• <strong>Veri Kalitesi:</strong> ${prov.dataQuality} Güvenilirlik</div>
-              <div>• <strong>Son Güncelleme:</strong> ${prov.lastUpdated}</div>
-              <div style="margin-top: 5px; color: #38bdf8; font-weight: 600;">İlçeleri ve istasyonları incelemek için dokununuz.</div>
+              <div>• <strong>Koordinat Düzeyi:</strong> WGS84 İl Merkezi (${prov.lat.toFixed(4)}, ${prov.lng.toFixed(4)})</div>
+              <div style="margin-top: 5px; color: #38bdf8; font-weight: 600;">İlçeleri ve istasyon kapsamını incelemek için dokununuz.</div>
             </div>
           </div>
         `;
@@ -570,12 +594,14 @@ export const LeafletMainMap: React.FC = () => {
           });
 
           dMarker.bindPopup(`
-            <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 200px;">
+            <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px; max-width: 270px;">
               <strong style="font-size: 13px; color: #fff;">${dist.name} (${selectedProvince.name})</strong>
+              ${dist.researchGroup ? `<div style="margin-top: 3px; font-size: 10px; color: #5eead4; font-weight: 600;">Araştırma Grubu: ${dist.researchGroup}</div>` : ''}
               <div style="margin: 4px 0; font-size: 10.5px; color: ${dist.hasReliableData ? '#34d399' : '#f59e0b'};">
-                ${dist.hasReliableData ? '● Ulusal İzleme İstasyonu Aktif' : '○ Sensör Verisi Yok (Model/Grid)'}
+                ${dist.hasReliableData ? '● Ulusal İzleme İstasyonu Mevcut' : '○ İlçe Sabit Sensörü Yok (En Yakın Düzey: İl / ERA5 Grid)'}
               </div>
-              <p style="font-size: 10.5px; color: #cbd5e1; margin-top: 4px;">${dist.notes || ''}</p>
+              <p style="font-size: 10.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.4;">${dist.notes || ''}</p>
+              ${dist.dataLevelNote ? `<p style="font-size: 9.5px; color: #94a3b8; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">${dist.dataLevelNote}</p>` : ''}
             </div>
           `, { offset: [0, -8] });
 
@@ -584,8 +610,16 @@ export const LeafletMainMap: React.FC = () => {
       }
 
     } else {
-      // United Kingdom Authorities
-      const ukUnits = ALL_INTERNATIONAL_ADMIN_UNITS.filter((u) => u.countryCode === selectedCountry);
+      // United Kingdom Authorities (All 4 nations when 'GB', or filtered by constituent country)
+      const ukUnits = selectedCountry === 'GB'
+        ? ALL_INTERNATIONAL_ADMIN_UNITS.filter((u) => u.countryCode.startsWith('GB'))
+        : ALL_INTERNATIONAL_ADMIN_UNITS.filter((u) => u.countryCode === selectedCountry);
+
+      if (ukUnits.length > 0) {
+        setSelectedUnit((prev) =>
+          prev && ukUnits.some((u) => u.id === prev.id) ? prev : ukUnits[0]
+        );
+      }
 
       ukUnits.forEach((unit) => {
         const val = unit.indicators[currentIndicatorMeta.id] ?? 0;
@@ -778,7 +812,7 @@ export const LeafletMainMap: React.FC = () => {
               🇹🇷 TR
             </button>
             <button
-              onClick={() => setSelectedCountry('GB-ENG')}
+              onClick={() => setSelectedCountry('GB')}
               className={`px-2 py-1 rounded-lg font-semibold transition ${
                 selectedCountry.startsWith('GB')
                   ? 'bg-teal-600 text-white shadow-xs'
@@ -788,6 +822,30 @@ export const LeafletMainMap: React.FC = () => {
               🇬🇧 UK
             </button>
           </div>
+
+          {selectedCountry.startsWith('GB') && (
+            <div className="flex items-center rounded-xl bg-indigo-50 dark:bg-indigo-950/50 p-1 border border-indigo-200 dark:border-indigo-800 text-[11px]">
+              {[
+                { code: 'GB' as const, label: 'Tümü' },
+                { code: 'GB-ENG' as const, label: 'ENG' },
+                { code: 'GB-SCT' as const, label: 'SCT' },
+                { code: 'GB-WLS' as const, label: 'WLS' },
+                { code: 'GB-NIR' as const, label: 'NIR' }
+              ].map((uk) => (
+                <button
+                  key={uk.code}
+                  onClick={() => setSelectedCountry(uk.code)}
+                  className={`px-2 py-0.5 rounded-lg font-bold transition ${
+                    selectedCountry === uk.code
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
+                  }`}
+                >
+                  {uk.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <button
             onClick={() => initMap()}
@@ -895,12 +953,24 @@ export const LeafletMainMap: React.FC = () => {
               )}
             </div>
 
+            {/* Individualized Province Environmental Focus */}
+            {selectedProvince.environmentalFocus && (
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 text-[11px] space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 block">
+                  İle Özgü Çevresel Sağlık Odağı
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {selectedProvince.environmentalFocus}
+                </p>
+              </div>
+            )}
+
             {/* District level selector with verified station indicators */}
             <div className="space-y-1">
               <label className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>İlçe Seçimi ({selectedProvince.districts.length} İlçe):</span>
-                <span className="text-[9.5px] text-teal-600 dark:text-teal-400 font-normal">
-                  {selectedProvince.districts.filter(d => d.hasReliableData).length} İstasyon Aktif
+                <span className="text-[9.5px] text-teal-600 dark:text-teal-400 font-normal font-mono tabular-nums">
+                  {selectedProvince.districts.filter(d => d.hasReliableData).length} İstasyonlu
                 </span>
               </label>
               <select
@@ -910,28 +980,42 @@ export const LeafletMainMap: React.FC = () => {
               >
                 {selectedProvince.districts.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.name} {d.hasReliableData ? '✓ (İn-situ Doğrulanmış)' : '⚠️ (Model / Grid)'}
+                    {d.name} {d.hasReliableData ? '✓ (İstasyon Mevcut)' : '— (İl / Grid Düzeyi)'}
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* Active District Notes */}
-            {selectedDistrictId && (
-              <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-[11px] text-teal-900 dark:text-teal-200">
-                <div className="font-bold flex items-center gap-1 mb-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Seçili İlçe: {selectedProvince.districts.find(d => d.id === selectedDistrictId)?.name}</span>
+            {/* Active District Notes & Honest Administrative Data Level */}
+            {selectedDistrictId && (() => {
+              const activeDist = selectedProvince.districts.find(d => d.id === selectedDistrictId);
+              if (!activeDist) return null;
+              return (
+                <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-800/60 text-[11px] text-teal-900 dark:text-teal-200 space-y-1">
+                  <div className="font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                    <span>Seçili İlçe: {activeDist.name}</span>
+                  </div>
+                  {activeDist.researchGroup && (
+                    <div className="text-[10px] font-mono text-teal-700 dark:text-teal-300 font-semibold">
+                      Araştırma Grubu: {activeDist.researchGroup}
+                    </div>
+                  )}
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {activeDist.notes}
+                  </p>
+                  {activeDist.dataLevelNote && (
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-1 border-t border-teal-200/50 dark:border-teal-800/50">
+                      {activeDist.dataLevelNote}
+                    </p>
+                  )}
                 </div>
-                <p className="text-[10.5px] text-slate-600 dark:text-slate-300">
-                  {selectedProvince.districts.find(d => d.id === selectedDistrictId)?.notes}
-                </p>
-              </div>
-            )}
+              );
+            })()}
 
-            {/* Inpected Coordinate inspector info if user clicked */}
+            {/* Inspected Coordinate info if user clicked */}
             {inspectedCoord && (
-              <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10.5px] text-slate-600 dark:text-slate-300 flex items-center justify-between">
+              <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10.5px] font-mono tabular-nums text-slate-600 dark:text-slate-300 flex items-center justify-between">
                 <span>Tıklanan Nokta: {inspectedCoord.lat}, {inspectedCoord.lng}</span>
                 <button
                   onClick={() => setInspectedCoord(null)}
@@ -942,10 +1026,12 @@ export const LeafletMainMap: React.FC = () => {
               </div>
             )}
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[10.5px] text-slate-500 dark:text-slate-400 space-y-1">
               <div>• <strong>Kaynak:</strong> {selectedProvince.dataSource}</div>
-              <div>• <strong>Güvenilirlik:</strong> {selectedProvince.dataQuality} Kalite</div>
-              <div>• <strong>Gözlem Periyodu:</strong> {selectedProvince.observationPeriod}</div>
+              <div>• <strong>Güvenilirlik:</strong> {selectedProvince.dataQuality} • <strong>Periyot:</strong> {selectedProvince.observationPeriod}</div>
+              <div className="text-[10px] text-slate-400 dark:text-slate-500 leading-snug pt-0.5">
+                {selectedProvince.coordinateNote || 'WGS84 koordinatları yalnızca il merkezi referans noktasını temsil eder; ilçe düzeyinde doğrulanmamış sentetik hastalık verisi üretilmez.'}
+              </div>
             </div>
           </div>
         ) : (
@@ -1003,7 +1089,7 @@ export const LeafletMainMap: React.FC = () => {
                 style={{ backgroundColor: currentIndicatorMeta.colorScale.lowColor }}
               />
               <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium">
-                Düşük Risk (&lt; {currentIndicatorMeta.colorScale.min})
+                {currentIndicatorMeta.colorScale.invert ? 'Olumsuz / Düşük' : 'Düşük Risk'} (&lt; {currentIndicatorMeta.colorScale.min})
               </span>
             </div>
 
@@ -1023,7 +1109,7 @@ export const LeafletMainMap: React.FC = () => {
                 style={{ backgroundColor: currentIndicatorMeta.colorScale.highColor }}
               />
               <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium">
-                Yüksek Eşik (&gt; {currentIndicatorMeta.colorScale.max})
+                {currentIndicatorMeta.colorScale.invert ? 'İdeal / Yüksek' : 'Yüksek Eşik'} (&gt; {currentIndicatorMeta.colorScale.max})
               </span>
             </div>
           </div>
@@ -1049,8 +1135,7 @@ export const LeafletMainMap: React.FC = () => {
 
         {/* Dynamic Legal & License Attribution Badge (Right Bottom) */}
         <div className="absolute bottom-2 right-2 z-20 px-2.5 py-1 rounded-md bg-black/70 text-white text-[9.5px] pointer-events-none max-w-sm truncate">
-          <span>Harita Katmanı: {activeTileDef.name} &bull; </span>
-          <span dangerouslySetInnerHTML={{ __html: activeTileDef.attribution }} />
+          <span>Harita Katmanı: {activeTileDef.name} &bull; {activeTileDef.plainAttribution}</span>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { DemoBadge } from '../common/DemoBadge';
 import { ClimedLogo } from '../common/ClimedLogo';
@@ -31,6 +31,9 @@ export const SettingsPage: React.FC = () => {
     setRole,
     resetSyntheticData
   } = useApp();
+
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   const languages: { code: AppLanguage; label: string; flag: string }[] = [
     { code: 'tr', label: 'Türkçe (TR) – Varsayılan', flag: '🇹🇷' },
@@ -119,7 +122,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <span className="text-slate-400 block text-[10.5px]">Araştırma Ekibi:</span>
               <strong className="text-slate-800 dark:text-slate-200">
-                Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN
+                Şehmus AYKUT, Fatma Nur AYKUT
               </strong>
             </div>
             <div>
@@ -245,22 +248,47 @@ export const SettingsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
-              <div>
-                <span className="font-semibold block text-slate-800 dark:text-slate-200">Prototip Verilerini Sıfırla</span>
-                <span className="text-[10.5px] text-slate-400">Kayıtlı gösterim profilini ve ilaçları temizle</span>
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="font-semibold block text-slate-800 dark:text-slate-200">Prototip Verilerini Sıfırla</span>
+                  <span className="text-[10.5px] text-slate-400">Kayıtlı gösterim profilini ve ilaçları temizle</span>
+                </div>
+                {!confirmReset ? (
+                  <button
+                    onClick={() => setConfirmReset(true)}
+                    className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-bold hover:bg-rose-100 transition"
+                  >
+                    Sıfırla
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => {
+                        resetSyntheticData();
+                        setConfirmReset(false);
+                        setResetNotice('Yerel gösterim profili başarıyla varsayılan haline sıfırlandı.');
+                        setTimeout(() => setResetNotice(null), 3500);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition"
+                    >
+                      Evet, Sıfırla
+                    </button>
+                    <button
+                      onClick={() => setConfirmReset(false)}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition"
+                    >
+                      İptal
+                    </button>
+                  </div>
+                )}
               </div>
-              <button
-                onClick={() => {
-                  if (confirm('Yerel hafızadaki örnek veriler sıfırlansın mı?')) {
-                    resetSyntheticData();
-                    alert('Veriler sıfırlandı.');
-                  }
-                }}
-                className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 text-xs font-bold"
-              >
-                Sıfırla
-              </button>
+              {resetNotice && (
+                <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{resetNotice}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

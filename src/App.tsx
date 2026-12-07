@@ -13,6 +13,7 @@ import { TurkeyMapPage } from './components/pages/TurkeyMapPage';
 import { AnalysisHubPage } from './components/pages/AnalysisHubPage';
 import { HealthProfilePage } from './components/pages/HealthProfilePage';
 import { SettingsPage } from './components/pages/SettingsPage';
+import { KnowledgeRecordModal } from './components/common/KnowledgeRecordModal';
 import { GraduationCap } from 'lucide-react';
 
 const MainLayout: React.FC = () => {
@@ -79,13 +80,16 @@ const MainLayout: React.FC = () => {
             <span className="font-semibold text-slate-700 dark:text-slate-300">
               Proje Danışmanı: Prof. Dr. Vugar Ali TÜRKSOY
             </span>{' '}
-            • Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN
+            • Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT
           </div>
         </div>
       </footer>
 
       {/* Mobile Floating Bottom Nav */}
       <BottomNav />
+
+      {/* Global Scientific Knowledge Dossier Slide-Over */}
+      <KnowledgeRecordModal />
     </div>
   );
 };

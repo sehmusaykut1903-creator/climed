@@ -183,7 +183,7 @@ export const HealthProfilePage: React.FC = () => {
           </button>
 
           <button
-            onClick={resetSyntheticData}
+            onClick={() => setDeleteConfirmOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition"
             title="Örnek verileri sıfırla"
           >
@@ -234,7 +234,18 @@ export const HealthProfilePage: React.FC = () => {
               </div>
 
               <button
-                onClick={() => setIsEditingProfile(!isEditingProfile)}
+                onClick={() => {
+                  if (!isEditingProfile) {
+                    setProfileForm({
+                      fullName: userProfile.fullName,
+                      ageGroup: userProfile.ageGroup,
+                      province: userProfile.province,
+                      district: userProfile.district,
+                      biologicalSex: userProfile.biologicalSex || 'Erkek',
+                    });
+                  }
+                  setIsEditingProfile(!isEditingProfile);
+                }}
                 className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition"
                 title="Profili Düzenle"
               >
@@ -519,7 +530,7 @@ export const HealthProfilePage: React.FC = () => {
           </div>
 
           {/* Account & Data Rights Footer */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
             <div>
               <span className="font-semibold block text-slate-700 dark:text-slate-300">
                 KVKK & Veri Hakları
@@ -529,17 +540,36 @@ export const HealthProfilePage: React.FC = () => {
               </span>
             </div>
 
-            <button
-              onClick={() => {
-                if (confirm('Gösterim profili verileriniz yerel hafızadan silinsin mi?')) {
-                  resetSyntheticData();
-                  setFeedbackMsg('Profil verileri başarıyla sıfırlandı.');
-                }
-              }}
-              className="text-rose-600 dark:text-rose-400 font-semibold hover:underline text-xs whitespace-nowrap ml-4"
-            >
-              Verileri Sıfırla / Sil
-            </button>
+            {!deleteConfirmOpen ? (
+              <button
+                onClick={() => setDeleteConfirmOpen(true)}
+                className="text-rose-600 dark:text-rose-400 font-semibold hover:underline text-xs whitespace-nowrap sm:ml-4 self-start sm:self-auto"
+              >
+                Verileri Sıfırla / Sil
+              </button>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Emin misiniz?</span>
+                <button
+                  onClick={() => {
+                    resetSyntheticData();
+                    setDeleteConfirmOpen(false);
+                    setIsEditingProfile(false);
+                    setFeedbackMsg('Profil verileri başarıyla varsayılan değerlere sıfırlandı.');
+                    setTimeout(() => setFeedbackMsg(null), 3500);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition"
+                >
+                  Evet, Sıfırla
+                </button>
+                <button
+                  onClick={() => setDeleteConfirmOpen(false)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-[11px] transition"
+                >
+                  İptal
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

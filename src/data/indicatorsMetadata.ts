@@ -444,7 +444,7 @@ export const ALL_INDICATORS: IndicatorMeta[] = [
     reliability: 'Yüksek',
     definition: 'En az 3 ardışık gün boyunca sıcaklığın yerel 95. persentil eşiğini aştığı termal dalga şiddeti.',
     healthImpact: 'Özellikle antihipertansif, diüretik ve psikotrop ilaç kullanan bireylerde hayati sıcak çarpması riski.',
-    scientificEvidence: 'Türksoy VA, Doğan M, Aykut Ş, Aykut FN (2025, Int Arch Occup Environ Health).',
+    scientificEvidence: 'WHO & WMO Heatwaves and Health Guidance; Romanello M, et al. (2024, The Lancet Countdown).',
     limitations: 'Gece minimum sıcaklıklarının (tropikal gece, Tmin ≥ 20°C) yüksekliğiyle katlanarak artar.',
     colorScale: { min: 1.0, max: 5.0, lowColor: '#10B981', midColor: '#F59E0B', highColor: '#7F1D1D' }
   },

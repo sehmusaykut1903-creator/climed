@@ -16,12 +16,11 @@ import {
 import {
   TrendingUp,
   BarChart3,
-  Calendar,
-  Layers,
-  Info,
   CheckCircle2,
-  Database
+  BookOpen,
+  ArrowUpRight
 } from 'lucide-react';
+import { getKnowledgeTopicsByIndicator } from '../../data/scientificKnowledgeBase';
 
 export const SingleDynamicChart: React.FC = () => {
   const {
@@ -34,10 +33,15 @@ export const SingleDynamicChart: React.FC = () => {
     selectedRegion,
     selectedTimeRange,
     chartType,
-    setChartType
+    setChartType,
+    openKnowledgeTopic
   } = useApp();
 
   const currentVal = selectedProvince.indicators[currentIndicatorMeta.id] ?? 0;
+  const chartTopics = useMemo(
+    () => getKnowledgeTopicsByIndicator(currentIndicatorMeta.id, 3),
+    [currentIndicatorMeta.id]
+  );
 
   // Generate 12-month synthetic time series based on the indicator and province value
   const timeSeriesData = useMemo(() => {
@@ -108,7 +112,7 @@ export const SingleDynamicChart: React.FC = () => {
         <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold self-start sm:self-auto border border-slate-200 dark:border-slate-700">
           <button
             onClick={() => setChartType('line')}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition ${
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition cursor-pointer ${
               chartType === 'line'
                 ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-xs font-bold'
                 : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -120,7 +124,7 @@ export const SingleDynamicChart: React.FC = () => {
 
           <button
             onClick={() => setChartType('bar')}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition ${
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition cursor-pointer ${
               chartType === 'bar'
                 ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-xs font-bold'
                 : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -200,7 +204,7 @@ export const SingleDynamicChart: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
           <span className="text-[10px] text-slate-400 block font-semibold">{t('indicatorValue')}</span>
-          <strong className="text-teal-600 dark:text-teal-400 font-mono text-sm">
+          <strong className="text-teal-600 dark:text-teal-400 font-mono tabular-nums text-sm">
             {currentVal} {currentIndicatorMeta.unit}
           </strong>
         </div>
@@ -226,6 +230,26 @@ export const SingleDynamicChart: React.FC = () => {
           </strong>
         </div>
       </div>
+
+      {/* Connected Scientific Knowledge Dossiers Strip */}
+      {chartTopics.length > 0 && (
+        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
+            <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+            Bilimsel Dosya:
+          </span>
+          {chartTopics.map((topic) => (
+            <button
+              key={topic.id}
+              onClick={() => openKnowledgeTopic(topic.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-950/50 border border-slate-200 dark:border-slate-700 hover:border-teal-500 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            >
+              <span>{topic.title}</span>
+              <ArrowUpRight className="w-3 h-3 text-teal-600" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

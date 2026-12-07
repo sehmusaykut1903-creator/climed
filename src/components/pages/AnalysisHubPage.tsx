@@ -68,8 +68,8 @@ export const AnalysisHubPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Top Banner Notice */}
-      <DemoBadge variant="banner" />
+      {/* Top Banner Notice (shown here only for indicators view; other sub-pages render their own) */}
+      {analysisSubTab === 'indicators' && <DemoBadge variant="banner" />}
 
       {/* Analysis Sub-Navigation Tabs */}
       <div className="bg-white/80 dark:bg-[#17263D]/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center gap-1 overflow-x-auto">
@@ -91,7 +91,7 @@ export const AnalysisHubPage: React.FC = () => {
               <Icon className={`w-4 h-4 ${tab.isAi && !isActive ? 'text-teal-600 dark:text-teal-400' : ''}`} />
               <span>{tab.label}</span>
               {tab.isAi && (
-                <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
               )}
             </button>
           );

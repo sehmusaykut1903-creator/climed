@@ -99,7 +99,7 @@ export const ResearchCenterPage: React.FC = () => {
             <div className="flex items-center gap-2 text-xs text-slate-300">
               <Users className="w-4 h-4 text-teal-400" />
               <span>
-                <strong>Araştırma Ekibi:</strong> Şehmus AYKUT, Fatma Nur AYKUT, Muhammet DOĞAN
+                <strong>Araştırma Ekibi:</strong> Şehmus AYKUT, Fatma Nur AYKUT
               </span>
             </div>
           </div>

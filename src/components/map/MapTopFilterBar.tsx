@@ -16,9 +16,10 @@ export const MapTopFilterBar: React.FC = () => {
     setSelectedDistrictId,
     selectedTimeRange,
     setSelectedTimeRange,
+    setSelectedCategory,
     selectedIndicatorId,
     setSelectedIndicatorId,
-    currentIndicatorMeta
+    setSelectedCountry
   } = useApp();
 
   const regions = [
@@ -57,7 +58,18 @@ export const MapTopFilterBar: React.FC = () => {
           </label>
           <select
             value={selectedRegion}
-            onChange={(e) => setSelectedRegion(e.target.value)}
+            onChange={(e) => {
+              const newRegion = e.target.value;
+              setSelectedCountry('TR');
+              setSelectedRegion(newRegion);
+              if (newRegion !== 'All') {
+                const regionProvs = allProvincesList.filter((p) => p.region === newRegion);
+                if (regionProvs.length > 0 && !regionProvs.some((p) => p.id === selectedProvinceId)) {
+                  setSelectedProvinceId(regionProvs[0].id);
+                  setSelectedDistrictId(null);
+                }
+              }
+            }}
             className="w-full text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition"
           >
             {regions.map((r) => (
@@ -76,6 +88,7 @@ export const MapTopFilterBar: React.FC = () => {
             value={selectedProvinceId}
             onChange={(e) => {
               const pid = Number(e.target.value);
+              setSelectedCountry('TR');
               setSelectedProvinceId(pid);
               setSelectedDistrictId(null);
             }}
@@ -97,7 +110,10 @@ export const MapTopFilterBar: React.FC = () => {
           </label>
           <select
             value={selectedDistrictId || ''}
-            onChange={(e) => setSelectedDistrictId(e.target.value || null)}
+            onChange={(e) => {
+              setSelectedCountry('TR');
+              setSelectedDistrictId(e.target.value || null);
+            }}
             className="w-full text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition"
           >
             <option value="">{t('allDistricts')}</option>
@@ -134,7 +150,12 @@ export const MapTopFilterBar: React.FC = () => {
           </label>
           <select
             value={selectedIndicatorId}
-            onChange={(e) => setSelectedIndicatorId(e.target.value)}
+            onChange={(e) => {
+              const newId = e.target.value;
+              setSelectedIndicatorId(newId);
+              const found = ALL_INDICATORS.find((i) => i.id === newId);
+              if (found) setSelectedCategory(found.category);
+            }}
             className="w-full text-xs font-bold px-3 py-2 rounded-xl bg-teal-50/80 dark:bg-teal-950/60 border border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 transition truncate"
           >
             {ALL_INDICATORS.map((ind) => (

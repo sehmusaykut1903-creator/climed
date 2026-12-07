@@ -1,23 +1,35 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { DemoBadge } from '../common/DemoBadge';
-import { ALL_COUNTRY_PROFILES } from '../../data/internationalDataset';
+import {
+  ALL_COUNTRY_PROFILES,
+  TR_UK_2025_2026_BENCHMARKS
+} from '../../data/internationalDataset';
+import { UK_ADMIN_HIERARCHY } from '../../data/ukGeographyData';
 import { ALL_INDICATORS, CATEGORIES_CONFIG } from '../../data/indicatorsMetadata';
-import { CountryProfile, CountryCode } from '../../types/geography';
+import {
+  getKnowledgeTopicsByIndicator,
+  UK_NATION_PROFILES,
+  TURKEY_REGION_PROFILES
+} from '../../data/scientificKnowledgeBase';
+import { CountryCode } from '../../types/geography';
 import {
   Globe,
   ArrowRightLeft,
-  Info,
   AlertTriangle,
-  CheckCircle2,
   TrendingUp,
   TrendingDown,
-  Building2,
-  Activity,
-  ShieldCheck,
-  FileText,
   BarChart3,
-  Scale
+  Scale,
+  BookOpen,
+  ArrowUpRight,
+  MapPin,
+  Sparkles,
+  Thermometer,
+  Droplets,
+  Wind,
+  HeartPulse,
+  Building2
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -32,12 +44,16 @@ import {
 } from 'recharts';
 
 export const InternationalComparisonPage: React.FC = () => {
-  const { t, theme } = useApp();
+  const { theme, openKnowledgeTopic, openRegionProfile, askAiTopic } = useApp();
 
   const [countryCodeA, setCountryCodeA] = useState<CountryCode>('TR');
   const [countryCodeB, setCountryCodeB] = useState<CountryCode>('GB-ENG');
   const [selectedCategory, setSelectedCategory] = useState<string>('toxic');
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string>('pm25');
+  const [selectedUkHierarchyNation, setSelectedUkHierarchyNation] = useState<'GB-ENG' | 'GB-SCT' | 'GB-WLS' | 'GB-NIR'>('GB-ENG');
+
+  const activeUkHierarchy =
+    UK_ADMIN_HIERARCHY.find((n) => n.countryCode === selectedUkHierarchyNation) || UK_ADMIN_HIERARCHY[0];
 
   const profileA = ALL_COUNTRY_PROFILES.find((p) => p.code === countryCodeA) || ALL_COUNTRY_PROFILES[0];
   const profileB = ALL_COUNTRY_PROFILES.find((p) => p.code === countryCodeB) || ALL_COUNTRY_PROFILES[1];
@@ -67,7 +83,12 @@ export const InternationalComparisonPage: React.FC = () => {
     whoTarget: item.who
   }));
 
-  const isDark = theme === 'dark';
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const isHigherBetter = Boolean(currentIndicator.colorScale.invert);
+  const isUnfavorableDiff = isHigherBetter ? diff < 0 : diff > 0;
 
   return (
     <div className="space-y-6">
@@ -337,13 +358,17 @@ export const InternationalComparisonPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {diff > 0 ? (
+          {diff === 0 ? (
+            <span className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-500/10 text-slate-700 dark:text-slate-300 font-bold border border-slate-300 dark:border-slate-700">
+              Eşit Düzey
+            </span>
+          ) : isUnfavorableDiff ? (
             <span className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-700">
-              <TrendingUp className="w-4 h-4" /> Yüksek Maruziyet Farkı
+              <TrendingUp className="w-4 h-4" /> {isHigherBetter ? 'Daha Düşük Kalite / İndeks' : 'Yüksek Maruziyet Farkı'}
             </span>
           ) : (
             <span className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700">
-              <TrendingDown className="w-4 h-4" /> Düşük Maruziyet Seviyesi
+              <TrendingDown className="w-4 h-4" /> {isHigherBetter ? 'Daha Yüksek Kalite / İndeks' : 'Düşük Maruziyet Seviyesi'}
             </span>
           )}
         </div>
@@ -418,6 +443,429 @@ export const InternationalComparisonPage: React.FC = () => {
             <strong className="block font-bold mb-1">3. Ölçüm Ağı ve Sensör Yerleşimi:</strong>
             DEFRA AURN ve ÇŞİDB UHKİA istasyonlarının cadde üzeri (kerbside) ve kentsel arka plan (urban background) oranları doğrudan maruziyet ortalamalarını etkileyebilmektedir.
           </div>
+        </div>
+      </div>
+
+      {/* 6. 2025–2026 Verified Turkey–UK Comparative Benchmarks (Climate, Burden of Disease, Drinking Water) */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Thermometer className="w-4 h-4 text-teal-600" />
+              2025–2026 Resmî Türkiye–Birleşik Krallık Kıyaslama Verileri
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              MGM 2025, UK Met Office 2025, DWI/DAERA/DWQR 2025, TÜİK 2025 ve OHID (26 Kasım 2026) kaynaklı doğrulanmış karşılaştırmalı göstergeler
+            </p>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            Çözünürlük: Ulusal &amp; Kurucu Ülke Düzeyi
+          </span>
+        </div>
+
+        {/* 6A. Climate 2025 Side-by-Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-900 dark:text-white">🇹🇷 Türkiye İklim Özeti (2025)</span>
+              <span className="text-[10.5px] font-mono text-teal-700 dark:text-teal-300">MGM 2025</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono tabular-nums">
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700">
+                <span className="text-[10px] font-sans text-slate-500 block">Yıllık Ort. Sıcaklık</span>
+                <span className="text-base font-bold text-slate-900 dark:text-white">{TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.meanTempC}°C</span>
+                <span className="text-[10px] text-amber-600 dark:text-amber-400 block">{TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.anomalyC} (Normal: 13.9°C)</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700">
+                <span className="text-[10px] font-sans text-slate-500 block">Yıllık Toplam Yağış</span>
+                <span className="text-base font-bold text-slate-900 dark:text-white">{TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.annualRainfallMm} mm</span>
+                <span className="text-[10px] text-rose-600 dark:text-rose-400 block">{TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.rainfallChangePct} (Normal: 573.4)</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 col-span-2 sm:col-span-1">
+                <span className="text-[10px] font-sans text-slate-500 block">Ekstrem Olay</span>
+                <span className="text-base font-bold text-slate-900 dark:text-white">{TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.extremeEventsTotal.toLocaleString('tr-TR')}</span>
+                <span className="text-[10px] text-slate-500 block">1971'den beri 5. en sıcak</span>
+              </div>
+            </div>
+            <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              • <strong>İstasyon Anomalisi:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.stationsAboveNormal}.<br />
+              • <strong>Ekstrem Olay Dağılımı:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.extremeEventsBreakdown}.
+            </p>
+            <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              <strong>Kanıt Sınırlılığı:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.turkey.limitation}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-900 dark:text-white">🇬🇧 Birleşik Krallık İklim Özeti (2025)</span>
+              <span className="text-[10.5px] font-mono text-indigo-700 dark:text-indigo-300">UK Met Office 2025</span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700 space-y-1">
+              <div className="text-sm font-bold text-slate-900 dark:text-white">
+                {TR_UK_2025_2026_BENCHMARKS.climate2025.uk.headline}
+              </div>
+              <div className="text-[11px] font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
+                {TR_UK_2025_2026_BENCHMARKS.climate2025.uk.decadeAnomaly}
+              </div>
+            </div>
+            <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              • <strong>Büyük Londra Aşırı Sıcakları:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.uk.greaterLondonHeat}.<br />
+              • <strong>Halk Sağlığı Etkisi:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.uk.healthImplication}
+            </p>
+            <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
+              <strong>Kanıt Sınırlılığı:</strong> {TR_UK_2025_2026_BENCHMARKS.climate2025.uk.limitation}
+            </p>
+          </div>
+        </div>
+
+        {/* 6B. Burden of Disease 2025–2026 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <HeartPulse className="w-4 h-4 text-rose-500" />
+                Türkiye Hastalık &amp; Ölüm Yükü (TÜİK 2025)
+              </span>
+              <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                N = {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.totalDeaths.toLocaleString('tr-TR')} ölüm
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
+              <div className="p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700">
+                <span className="text-[10px] font-sans text-slate-500 block">Dolaşım Sistemi</span>
+                <span className="text-base font-bold text-rose-600 dark:text-rose-400">%{TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.circulatoryPct}</span>
+              </div>
+              <div className="p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700">
+                <span className="text-[10px] font-sans text-slate-500 block">Neoplazmlar</span>
+                <span className="text-base font-bold text-slate-900 dark:text-white">%{TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.neoplasmsPct}</span>
+              </div>
+              <div className="p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700">
+                <span className="text-[10px] font-sans text-slate-500 block">Solunum Sistemi</span>
+                <span className="text-base font-bold text-slate-900 dark:text-white">%{TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.respiratoryPct}</span>
+              </div>
+            </div>
+            <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.circulatoryBreakdown}.
+            </p>
+            <p className="text-[10.5px] text-amber-800 dark:text-amber-300">
+              <strong>Metodolojik Ayrım:</strong> {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.turkey2025.methodologicalNote}
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <HeartPulse className="w-4 h-4 text-indigo-500" />
+                Birleşik Krallık Sürveyans Çerçevesi (2026)
+              </span>
+              <span className="font-mono text-[10.5px] text-indigo-700 dark:text-indigo-300">26 Kas 2026</span>
+            </div>
+            <p className="text-[11.5px] text-slate-700 dark:text-slate-200 font-medium">
+              {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.uk2026.source}
+            </p>
+            <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Kapsanan Göstergeler:</strong> {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.uk2026.coreMetrics}.
+            </p>
+            <p className="text-[10.5px] text-amber-800 dark:text-amber-300">
+              <strong>Metodolojik Ayrım:</strong> {TR_UK_2025_2026_BENCHMARKS.burdenOfDisease.uk2026.methodologicalNote}
+            </p>
+          </div>
+        </div>
+
+        {/* 6C. UK 2025 Drinking Water Compliance Table */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5 uppercase tracking-wider">
+              <Droplets className="w-4 h-4 text-teal-600" />
+              2025 Birleşik Krallık İçme Suyu Uyum Raporları (Kamusal vs. Özel Kaynak Ayrımı)
+            </h4>
+            <button
+              onClick={() => openKnowledgeTopic('topic-water-microbiology')}
+              className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 hover:underline cursor-pointer"
+            >
+              Su Mikrobiyolojisi Dosyasını Aç →
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table className="w-full text-left border-collapse text-xs min-w-[700px]">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+                  <th className="py-2.5 px-3 font-bold">Kurucu Ülke</th>
+                  <th className="py-2.5 px-3 font-bold">Düzenleyici Kurum</th>
+                  <th className="py-2.5 px-3 font-bold">Kamusal Şebeke (2025)</th>
+                  <th className="py-2.5 px-3 font-bold">Özel Kaynaklar (2025)</th>
+                  <th className="py-2.5 px-3 font-bold">Öne Çıkan Bulgular &amp; Olaylar</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[11.5px]">
+                {TR_UK_2025_2026_BENCHMARKS.drinkingWater2025.ukNations.map((row) => (
+                  <tr key={row.nation} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">{row.nation}</td>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">{row.regulator}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-300">{row.publicCompliance}</td>
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-amber-700 dark:text-amber-300">{row.privateCompliance}</td>
+                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 leading-relaxed">{row.keyIncidentsAndFindings}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] text-amber-900 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200/80 dark:border-amber-800/60">
+            {TR_UK_2025_2026_BENCHMARKS.drinkingWater2025.comparisonRule}
+          </p>
+        </div>
+      </div>
+
+      {/* 7. WHO 2021 Air Quality Guidelines — Strict Averaging-Period Separation Table */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Wind className="w-4 h-4 text-teal-600" />
+              DSÖ 2021 Hava Kalitesi Kılavuz Değerleri (WHO 2021 AQG) — Ortalama Süresi &amp; Yasal Sınır Ayrımı
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Yıllık kronik eşikler ile 24 saatlik / 8 saatlik / zirve sezon eşikleri ve yasal mevzuat sınırları kesin olarak ayrı tutulur
+            </p>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Kaynak: WHO Global AQG (2021)</span>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full text-left border-collapse text-xs min-w-[720px]">
+            <thead>
+              <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+                <th className="py-2.5 px-3 font-bold">Kirletici</th>
+                <th className="py-2.5 px-3 font-bold">Yıllık / Zirve Sezon (DSÖ)</th>
+                <th className="py-2.5 px-3 font-bold">Kısa Süreli Eşik (24s / 8s)</th>
+                <th className="py-2.5 px-3 font-bold">Ortalama Süresi &amp; Yasal Sınır Farkı</th>
+                <th className="py-2.5 px-3 font-bold text-right">Dosya</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[11.5px]">
+              {TR_UK_2025_2026_BENCHMARKS.who2021AqgTable.map((row) => (
+                <tr key={row.symbol} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  <td className="py-2.5 px-3 whitespace-nowrap">
+                    <span className="font-mono font-bold text-teal-700 dark:text-teal-300">{row.symbol}</span>
+                    <span className="block text-[10.5px] text-slate-500 dark:text-slate-400">{row.pollutant}</span>
+                  </td>
+                  <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    {row.annualWho}
+                  </td>
+                  <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    {row.shortTermWho}
+                  </td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div>{row.averagingPeriodNote}</div>
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">{row.statutoryComparisonNote}</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => openKnowledgeTopic(row.topicId)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/50 text-teal-700 dark:text-teal-300 text-[11px] font-semibold transition cursor-pointer"
+                    >
+                      İncele <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 8. Peer-Reviewed Meta-Analytic Benchmarks */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">
+              Hakemli Meta-Analitik Referans Etkileri (İklim &amp; Beslenme Epidemiyolojisi)
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Heterojenlik (I²) ve kanıt kesinlik derecesi açıkça raporlanan uluslararası havuzlanmış risk tahminleri
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+          {TR_UK_2025_2026_BENCHMARKS.metaAnalyticBenchmarks.map((bm) => (
+            <div
+              key={bm.id}
+              className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2">
+                <div className="text-[10.5px] font-mono uppercase text-teal-700 dark:text-teal-300 font-bold">
+                  {bm.domain}
+                </div>
+                <h4 className="font-bold text-slate-900 dark:text-white leading-snug">{bm.title}</h4>
+                <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  {bm.scope}
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {bm.effectMetrics.map((m) => (
+                    <span
+                      key={m}
+                      className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 font-mono tabular-nums text-[11px] font-semibold text-slate-800 dark:text-slate-200"
+                    >
+                      {m}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed pt-1">
+                  <strong>Kanıt Sınırlılığı:</strong> {bm.certaintyAndHeterogeneity}
+                </p>
+              </div>
+              <button
+                onClick={() => openKnowledgeTopic(bm.topicId)}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-300 hover:underline self-start cursor-pointer"
+              >
+                İlgili Bilgi Dosyasını Aç <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 9. Complete UK 4-Nation Official Administrative Geography Explorer */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-indigo-500" />
+              Birleşik Krallık 4 Kurucu Ülke İdari Coğrafya Envanteri (9 + 32 + 22 + 11 Birim)
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              İngiltere (9 bölge), İskoçya (32 konsey), Galler (22 temel alan) ve Kuzey İrlanda (11 yerel yönetim bölgesi) — Türkiye'nin il/ilçe yapısına zorlanmadan özgün idari hiyerarşileriyle
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {UK_ADMIN_HIERARCHY.map((nation) => (
+              <button
+                key={nation.countryCode}
+                onClick={() => setSelectedUkHierarchyNation(nation.countryCode)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  selectedUkHierarchyNation === nation.countryCode
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {nation.nationNameTr} ({nation.unitCount})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <span className="text-[10px] font-bold uppercase text-slate-400 block">İdari Birim Tipi</span>
+            <span className="font-semibold text-slate-900 dark:text-white">{activeUkHierarchy.officialUnitType}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <span className="text-[10px] font-bold uppercase text-slate-400 block">İstatistik &amp; Sağlık Otoritesi</span>
+            <span className="font-semibold text-slate-900 dark:text-white">{activeUkHierarchy.statisticalAuthority} • {activeUkHierarchy.healthAuthority}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <span className="text-[10px] font-bold uppercase text-slate-400 block">Su Düzenleyici Kurum</span>
+            <span className="font-semibold text-slate-900 dark:text-white">{activeUkHierarchy.waterRegulator}</span>
+          </div>
+        </div>
+
+        <p className="text-[11.5px] text-slate-600 dark:text-slate-300">
+          <strong>Coğrafi Hiyerarşi Notu:</strong> {activeUkHierarchy.structureNote}
+        </p>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full text-left border-collapse text-xs min-w-[560px]">
+            <thead>
+              <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
+                <th className="py-2 px-3 font-bold w-12">#</th>
+                <th className="py-2 px-3 font-bold">Resmî GSS / İdari Kod</th>
+                <th className="py-2 px-3 font-bold">Birim Adı ({activeUkHierarchy.nationNameEn})</th>
+                <th className="py-2 px-3 font-bold">Sınıflandırma</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-[11.5px]">
+              {activeUkHierarchy.units.map((u, idx) => (
+                <tr key={u.code} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  <td className="py-1.5 px-3 font-mono tabular-nums text-slate-400">{idx + 1}</td>
+                  <td className="py-1.5 px-3 font-mono tabular-nums text-indigo-700 dark:text-indigo-300 font-semibold">{u.code}</td>
+                  <td className="py-1.5 px-3 font-semibold text-slate-900 dark:text-white">{u.name}</td>
+                  <td className="py-1.5 px-3 text-slate-500 dark:text-slate-400">{u.unitType}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 10. Interconnected Scientific Knowledge Dossiers & TR-UK Regional Profiles */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-teal-600" />
+              {currentIndicator.name} — Bağlantılı Bilimsel Bilgi Kayıtları ve Ülke Profilleri
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Karşılaştırılan gösterge için doğrulanmış bilimsel dosyalar ve Türkiye–Birleşik Krallık bölgesel profillerine doğrudan geçiş
+            </p>
+          </div>
+          <button
+            onClick={() =>
+              askAiTopic(
+                `${profileA.name} (${valA} ${currentIndicator.unit}) ve ${profileB.name} (${valB} ${currentIndicator.unit}) arasında ${currentIndicator.name} göstergesinin epidemiyolojik ve politik farklarını, DSÖ 2021 ortalama sürelerini ve 2025-2026 kıyaslama verilerini dikkate alarak analiz et.`
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition cursor-pointer self-start sm:self-auto"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            CLIMED AI ile Karşılaştır
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {getKnowledgeTopicsByIndicator(currentIndicator.id, 4).map((topic) => (
+            <button
+              key={topic.id}
+              onClick={() => openKnowledgeTopic(topic.id)}
+              className="p-3 rounded-xl bg-slate-50 hover:bg-teal-50/70 dark:bg-slate-800/60 dark:hover:bg-teal-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-teal-500 text-left transition flex items-start justify-between gap-2 cursor-pointer"
+            >
+              <div className="min-w-0">
+                <span className="text-[10px] font-mono uppercase text-teal-600 dark:text-teal-400 block">
+                  {topic.category.replace('_', ' ')}
+                </span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 mt-0.5 block">
+                  {topic.title}
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" />
+            </button>
+          ))}
+        </div>
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-slate-500 uppercase mr-1">BK &amp; TR Bölge Profilleri:</span>
+          {UK_NATION_PROFILES.map((uk) => (
+            <button
+              key={uk.id}
+              onClick={() => openRegionProfile(uk.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-950/70 border border-blue-200/80 dark:border-blue-800 text-[11px] font-semibold text-blue-800 dark:text-blue-200 transition cursor-pointer"
+            >
+              <MapPin className="w-3 h-3" />
+              {uk.name}
+            </button>
+          ))}
+          {TURKEY_REGION_PROFILES.map((tr) => (
+            <button
+              key={tr.id}
+              onClick={() => openRegionProfile(tr.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 dark:bg-slate-800 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            >
+              <MapPin className="w-3 h-3 text-teal-600" />
+              {tr.name}
+            </button>
+          ))}
         </div>
       </div>
     </div>

@@ -115,6 +115,17 @@ interface AppContextType {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
 
+  // Cross-App Scientific Knowledge & AI Interconnection
+  activeKnowledgeTopicId: string | null;
+  openKnowledgeTopic: (topicId: string) => void;
+  closeKnowledgeTopic: () => void;
+  focusedRegionProfileId: string | null;
+  setFocusedRegionProfileId: (id: string | null) => void;
+  openRegionProfile: (regionIdOrName: string) => void;
+  pendingAiPrompt: string | null;
+  setPendingAiPrompt: (prompt: string | null) => void;
+  askAiTopic: (prompt: string) => void;
+
   // Profile Management
   userProfile: UserHealthProfile;
   updateUserProfile: (data: Partial<UserHealthProfile>) => void;
@@ -163,6 +174,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [chartType, setChartType] = useState<'line' | 'bar' | 'scatter'>('line');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
+  // Cross-App Scientific Knowledge & AI Interconnection State
+  const [activeKnowledgeTopicId, setActiveKnowledgeTopicId] = useState<string | null>(null);
+  const [focusedRegionProfileId, setFocusedRegionProfileId] = useState<string | null>(null);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
+
+  const openKnowledgeTopic = (topicId: string) => {
+    setActiveKnowledgeTopicId(topicId);
+  };
+
+  const closeKnowledgeTopic = () => {
+    setActiveKnowledgeTopicId(null);
+  };
+
+  const openRegionProfile = (regionIdOrName: string) => {
+    setActiveKnowledgeTopicId(null);
+    setFocusedRegionProfileId(regionIdOrName);
+    setActiveTab('analysis');
+    setAnalysisSubTab('knowledge_base');
+  };
+
+  const askAiTopic = (prompt: string) => {
+    setActiveKnowledgeTopicId(null);
+    setPendingAiPrompt(prompt);
+    setActiveTab('analysis');
+    setAnalysisSubTab('ai');
+  };
+
   const [userProfile, setUserProfile] = useState<UserHealthProfile>(() => {
     const saved = localStorage.getItem('climed_profile');
     if (saved) {
@@ -200,7 +238,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [theme]);
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    const isCurrentlyDark = document.documentElement.classList.contains('dark');
+    setThemeState(isCurrentlyDark ? 'light' : 'dark');
   };
 
   useEffect(() => {
@@ -268,8 +307,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const a = document.createElement('a');
     a.href = url;
     a.download = `CLIMED_Saglik_Profili_${userProfile.fullName.replace(/\s+/g, '_')}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     updateUserProfile({ lastExportDate: new Date().toISOString().split('T')[0] });
   };
 
@@ -318,6 +359,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setChartType,
         searchTerm,
         setSearchTerm,
+        activeKnowledgeTopicId,
+        openKnowledgeTopic,
+        closeKnowledgeTopic,
+        focusedRegionProfileId,
+        setFocusedRegionProfileId,
+        openRegionProfile,
+        pendingAiPrompt,
+        setPendingAiPrompt,
+        askAiTopic,
         userProfile,
         updateUserProfile,
         addMedication,

@@ -45,6 +45,8 @@ export interface DistrictData {
   lng?: number;
   indicatorValues?: Record<string, number>;
   notes?: string;
+  researchGroup?: string;
+  dataLevelNote?: string;
 }
 
 export interface ProvinceData {
@@ -59,6 +61,8 @@ export interface ProvinceData {
   observationPeriod: string;
   dataQuality: 'Yüksek' | 'Orta' | 'Sınırlı' | 'Modelleme';
   lastUpdated: string;
+  environmentalFocus?: string;
+  coordinateNote?: string;
   districts: DistrictData[];
   // Dynamic map of all indicator values for this province
   indicators: Record<string, number>;
@@ -102,6 +106,7 @@ export interface ScientificArticle {
   title: string;
   authors: string[];
   isSupervisorWork?: boolean; // Prof. Dr. Vugar Ali TÜRKSOY / CLIMED Research Group
+  isVerified?: boolean;
   journal: string;
   year: number;
   doi: string;
@@ -109,6 +114,10 @@ export interface ScientificArticle {
   pmcid?: string;
   studyType: string;
   studyDesign: string;
+  matrixType?: string;
+  sampleSize?: string;
+  supervisorSubcategory?: 'drinking_water' | 'heavy_metals_biomonitoring' | 'occupational_toxicology' | 'microplastics_food_consumer' | 'nutrition_clinical';
+  relatedTopicIds?: string[];
   evidenceHierarchy: 'Sistematik Derleme & Meta-Analiz' | 'Prospektif Kohort' | 'Retrospektif Kohort' | 'Vaka-Kontrol' | 'Kesitsel / Epidemiyolojik' | 'Ekolojik / Mekansal Analiz' | 'Resmî Sürveyans / DSÖ Kılavuzu' | 'Toksikolojik / Deneysel';
   topicCategory: 'air_pollution' | 'climate_health' | 'toxicology' | 'nutrition' | 'spatial_epidemiology' | 'supervisor_work';
   countryPopulation: string;
@@ -116,7 +125,7 @@ export interface ScientificArticle {
   healthOutcome: string;
   mainFindings: string;
   limitations: string;
-  fullTextAvailability: 'Açık Erişim (Tam Metin)' | 'Özet Doğrulandı (Abonelik)' | 'DSÖ / Resmî Rapor';
+  fullTextAvailability: 'Açık Erişim (Tam Metin)' | 'Özet Doğrulandı (Abonelik)' | 'DSÖ / Resmî Rapor' | 'Akademik Arşiv / Doğrulanıyor';
   verificationDate: string;
   apaCitation: string;
   bibtexCitation?: string;
@@ -173,6 +182,44 @@ export interface DatasetItem {
   indicators: string[];
 }
 
+export interface KnowledgeIndicatorDef {
+  indicatorId?: string;
+  name: string;
+  definition: string;
+  unit: string;
+  averagingPeriod?: string;
+  guidelineThreshold?: string;
+  measurementBasis?: string;
+}
+
+export interface KnowledgeReference {
+  citation: string;
+  doi?: string;
+  pmid?: string;
+  url?: string;
+}
+
+export interface ToxicologyBiomarkerMatrix {
+  environmentalMatrix: string;
+  humanBiomonitoring: string;
+  distinctionNote: string;
+}
+
+export interface NutritionDataSourceDistinction {
+  dietarySurveys: string;
+  nationalFoodSupply: string;
+  householdExpenditure: string;
+  individualMeasurements: string;
+}
+
+export interface EpidemiologicalMetricDistinction {
+  incidence: string;
+  prevalence: string;
+  mortality: string;
+  hospitalAdmissions: string;
+  causeOfDeathProportion: string;
+}
+
 export interface KnowledgeTopic {
   id: string;
   category: 'climate' | 'air_pollution' | 'toxicology' | 'nutrition' | 'disease_epidemiology' | 'spatial_epidemiology';
@@ -180,12 +227,22 @@ export interface KnowledgeTopic {
   titleEn: string;
   definition: string;
   biologicalMechanism: string;
+  exposurePathway: string;
   environmentalDeterminants: string[];
   healthOutcomes: string[];
   vulnerableGroups: string[];
   geographicRelevance: string;
   relevantIndicators: string[];
+  indicatorDefinitions: KnowledgeIndicatorDef[];
+  measurementUnits: string[];
+  targetOrgans?: string[];
+  biomarkers?: ToxicologyBiomarkerMatrix;
+  dataSourceDistinction?: NutritionDataSourceDistinction;
+  epidemiologicalMetricDistinction?: EpidemiologicalMetricDistinction;
+  relatedRegions?: string[];
+  relatedTopics?: string[];
   scientificReferences: string[]; // DOIs or PubMed citations
+  structuredReferences?: KnowledgeReference[];
   studyLimitations: string;
   officialGuidelineThreshold?: string;
   measurementMethod?: string;
@@ -194,13 +251,20 @@ export interface KnowledgeTopic {
 export interface TurkeyRegionProfile {
   id: string;
   name: string;
+  nameEn: string;
+  countryCode?: 'TR' | 'GB-ENG' | 'GB-SCT' | 'GB-WLS' | 'GB-NIR';
+  regionFilterValue?: string;
   provincesCount: number;
   provinces: string[];
   climateCharacteristics: string;
   environmentalPressures: string[];
   majorHealthConcerns: string[];
   socioeconomicContext: string;
+  occupationalAndInequalityNotes: string;
   vulnerableGroups: string[];
   keyIndicatorsSummary: Record<string, number | string>;
+  relatedTopicIds: string[];
+  ukComparativeNote: string;
   scientificSummary: string;
 }
+

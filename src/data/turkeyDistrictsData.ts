@@ -2,6 +2,7 @@ export interface TurkeyDistrictRaw {
   name: string;
   codeSuffix: string;
   hasStation: boolean;
+  researchGroup?: string;
   notes?: string;
 }
 
@@ -266,21 +267,105 @@ export const TURKEY_PROVINCE_DISTRICTS: Record<number, TurkeyDistrictRaw[]> = {
     { name: 'Karaburun', codeSuffix: '29', hasStation: false },
     { name: 'Beydağ', codeSuffix: '30', hasStation: false }
   ],
-  66: [ // Yozgat (14 İlçe - Eksiksiz Resmî İlçe Envanteri)
-    { name: 'Yozgat Merkez', codeSuffix: '01', hasStation: true },
-    { name: 'Sorgun', codeSuffix: '02', hasStation: true },
-    { name: 'Akdağmadeni', codeSuffix: '03', hasStation: false },
-    { name: 'Yerköy', codeSuffix: '04', hasStation: false },
-    { name: 'Boğazlıyan', codeSuffix: '05', hasStation: false },
-    { name: 'Sarıkaya', codeSuffix: '06', hasStation: false },
-    { name: 'Çekerek', codeSuffix: '07', hasStation: false },
-    { name: 'Şefaatli', codeSuffix: '08', hasStation: false },
-    { name: 'Saraykent', codeSuffix: '09', hasStation: false },
-    { name: 'Çayıralan', codeSuffix: '10', hasStation: false },
-    { name: 'Kadışehri', codeSuffix: '11', hasStation: false },
-    { name: 'Aydıncık', codeSuffix: '12', hasStation: false },
-    { name: 'Yenifakılı', codeSuffix: '13', hasStation: false },
-    { name: 'Çandır', codeSuffix: '14', hasStation: false }
+  66: [ // Yozgat (14 İlçe - Eksiksiz Resmî İlçe Envanteri ve 6 Araştırma Bağlamı)
+    {
+      name: 'Yozgat Merkez',
+      codeSuffix: '01',
+      hasStation: true,
+      researchGroup: 'Kentsel Merkez & Isınma / Su Kırılganlığı',
+      notes: 'Kentsel ısınma emisyonları, belediye şebeke/çeşme suyu kalitesi ve kış dönemi yaşlı kardiyorespiratuar kırılganlığı odağı. Sabit UHKİA ve MGM istasyonu mevcuttur.'
+    },
+    {
+      name: 'Sorgun',
+      codeSuffix: '02',
+      hasStation: true,
+      researchGroup: 'Kentsel–Kırsal Geçiş & Termal / Yeraltı Suyu',
+      notes: 'Kentsel–kırsal geçiş, yeraltı suyu ve termal kaynak jeokimyası ile izleme istasyonu kapsamı. Hastalık/biyomonitörizasyon göstergeleri il düzeyi ve klinik kohort kaynaklıdır.'
+    },
+    {
+      name: 'Akdağmadeni',
+      codeSuffix: '03',
+      hasStation: false,
+      researchGroup: 'Yüksek Rakım & Şiddetli Kış Soğuğu Kuşağı',
+      notes: 'Yüksek rakım, şiddetli kış soğuğu, katı yakıt ısınması ve kırsal sağlık erişimi. İlçe düzeyinde sabit ölçüm istasyonu yoktur; en yakın geçerli düzey Yozgat il ortalaması ve ERA5-Land ızgarasıdır.'
+    },
+    {
+      name: 'Yerköy',
+      codeSuffix: '04',
+      hasStation: false,
+      researchGroup: 'Tarım, Sulama, Kuraklık & Renal / Isı Stresi Kuşağı',
+      notes: 'Tarım, sulama, kuraklık, yeraltı suyu ve yaz dönemi tarım işçisi ısı/renal stres odağı. İlçe düzeyinde sabit sensör verisi yoktur; en yakın geçerli düzey il ortalaması ve ERA5-Land grididir.'
+    },
+    {
+      name: 'Boğazlıyan',
+      codeSuffix: '05',
+      hasStation: false,
+      researchGroup: 'Tarım, Sulama, Kuraklık & Renal / Isı Stresi Kuşağı',
+      notes: 'Yoğun tarım, sulama, kuraklık ve yeraltı suyu nitrat/mineralizasyonu izlem odağı. İlçe düzeyinde sabit ölçüm verisi bulunmaz; il ortalaması ve ERA5-Land referans alınır.'
+    },
+    {
+      name: 'Sarıkaya',
+      codeSuffix: '06',
+      hasStation: false,
+      researchGroup: 'Termal Jeokimya vs. İçme Suyu Ayrımı & Kırsal Kronik İzlem',
+      notes: 'Termal su kimyasının içme suyu kaynaklarından ayrıştırılması ve kırsal kronik hastalık izlemi odağı. İlçe bazlı sabit sensör yoktur; il düzeyi ve literatür referans alınır.'
+    },
+    {
+      name: 'Çekerek',
+      codeSuffix: '07',
+      hasStation: false,
+      researchGroup: 'Çekerek Nehri Havzası, Taşkın & Mikrobiyolojik Su Güvenliği',
+      notes: 'Çekerek Nehri havzası taşkın/erozyon dinamikleri ve mikrobiyolojik su güvenliği odağı. İlçe bazlı sabit ölçüm verisi yoktur; il ortalaması ve havza reanalizi kullanılır.'
+    },
+    {
+      name: 'Şefaatli',
+      codeSuffix: '08',
+      hasStation: false,
+      researchGroup: 'Tarım, Sulama, Kuraklık & Renal / Isı Stresi Kuşağı',
+      notes: 'Tarım, sulama, kuraklık ve yeraltı suyu–renal/ısı stresi bağlamı. İlçe bazlı sabit ölçüm yoktur; en yakın geçerli düzey Yozgat il ortalaması ve ERA5-Land grididir.'
+    },
+    {
+      name: 'Saraykent',
+      codeSuffix: '09',
+      hasStation: false,
+      researchGroup: 'Yüksek Rakım & Şiddetli Kış Soğuğu Kuşağı',
+      notes: 'Yüksek rakım, şiddetli kış soğuğu ve kırsal sağlık hizmetine erişim bağlamı. İlçe bazlı sabit ölçüm yoktur; Yozgat il düzeyi ve ERA5-Land ızgarası esas alınır.'
+    },
+    {
+      name: 'Çayıralan',
+      codeSuffix: '10',
+      hasStation: false,
+      researchGroup: 'Yüksek Rakım & Şiddetli Kış Soğuğu Kuşağı',
+      notes: 'Yüksek rakım, uzun kış soğuğu ve kırsal katı yakıt ısınma bağlamı. İlçe bazlı sabit ölçüm yoktur; Yozgat il düzeyi ve ERA5-Land ızgarası esas alınır.'
+    },
+    {
+      name: 'Kadışehri',
+      codeSuffix: '11',
+      hasStation: false,
+      researchGroup: 'Çekerek Nehri Havzası, Taşkın & Mikrobiyolojik Su Güvenliği',
+      notes: 'Çekerek Nehri havzası taşkın/erozyon ve mikrobiyolojik su güvenliği bağlamı. İlçe düzeyinde sabit sensör verisi yoktur; il ortalaması ve havza grid modeli kullanılır.'
+    },
+    {
+      name: 'Aydıncık',
+      codeSuffix: '12',
+      hasStation: false,
+      researchGroup: 'Çekerek Nehri Havzası, Taşkın & Mikrobiyolojik Su Güvenliği',
+      notes: 'Çekerek Nehri havzası yüzey suyu, taşkın/erozyon ve kırsal su güvenliği bağlamı. İlçe düzeyinde sabit ölçüm verisi bulunmamaktadır; il ortalaması baz alınır.'
+    },
+    {
+      name: 'Yenifakılı',
+      codeSuffix: '13',
+      hasStation: false,
+      researchGroup: 'Tarım, Sulama, Kuraklık & Renal / Isı Stresi Kuşağı',
+      notes: 'Tarımsal sulama, kuraklık, yeraltı suyu ve ısı/renal stres araştırma bağlamı. İlçe düzeyinde sabit istasyon yoktur; il ortalaması ve ERA5-Land referans alınır.'
+    },
+    {
+      name: 'Çandır',
+      codeSuffix: '14',
+      hasStation: false,
+      researchGroup: 'Tarım, Sulama, Kuraklık & Renal / Isı Stresi Kuşağı',
+      notes: 'Tarım, sulama, kuraklık ve yeraltı suyu izlem bağlamı. İlçe düzeyinde sabit istasyon bulunmamaktadır; en yakın geçerli düzey Yozgat il ortalamasıdır.'
+    }
   ]
 };
 
@@ -314,7 +399,7 @@ export const COMMON_DISTRICTS_DICT: Record<number, string[]> = {
   39: ['Kırklareli Merkez', 'Lüleburgaz', 'Babaeski', 'Vize', 'Pınarhisar', 'Demirköy', 'Pehlivanköy', 'Kofçaz'],
   40: ['Kırşehir Merkez', 'Kaman', 'Mucur', 'Çiçekdağı', 'Akpınar', 'Boztepe', 'Akçakent'],
   41: ['Gebze', 'İzmit', 'Darıca', 'Körfez', 'Gölcük', 'Derince', 'Çayırova', 'Kartepe', 'Başiskele', 'Karamürsel', 'Kandıra', 'Dilovası'],
-  42: ['Selçuklu', 'Meram', 'Karatay', 'Ereğli', 'Akşehir', 'Beyşehir', 'Cihanbeyli', 'Kulu', 'Seydişehir', 'Ilgın', 'Karapınar', 'Chumra', 'Bozkır', 'Sarayönü', 'Yunak', 'Kadınhanı', 'Doğanhisar', 'Hüyük', 'Altınekin', 'Hadim', 'Çeltik', 'Güneysınır', 'Taşkent', 'Tuzlukçu', 'Derebucak', 'Akören', 'Ahırlı', 'Derbent', 'Halkapınar', 'Yalıhüyük'],
+  42: ['Selçuklu', 'Meram', 'Karatay', 'Ereğli', 'Akşehir', 'Beyşehir', 'Cihanbeyli', 'Kulu', 'Seydişehir', 'Ilgın', 'Karapınar', 'Çumra', 'Bozkır', 'Sarayönü', 'Yunak', 'Kadınhanı', 'Doğanhisar', 'Hüyük', 'Altınekin', 'Hadim', 'Çeltik', 'Güneysınır', 'Taşkent', 'Tuzlukçu', 'Derebucak', 'Akören', 'Ahırlı', 'Derbent', 'Halkapınar', 'Yalıhüyük', 'Emirgazi'],
   43: ['Kütahya Merkez', 'Tavşanlı', 'Simav', 'Gediz', 'Emet', 'Altıntaş', 'Domaniç', 'Hisarcık', 'Aslanapa', 'Çavdarhisar', 'Şaphane', 'Pazarlar', 'Dumlupınar'],
   44: ['Battalgazi', 'Yeşilyurt', 'Doğanşehir', 'Akçadağ', 'Darende', 'Hekimhan', 'Pütürge', 'Yazıhan', 'Arapgir', 'Kuluncak', 'Arguvan', 'Kale', 'Doğanyol'],
   45: ['Yunusemre', 'Şehzadeler', 'Akhisar', 'Turgutlu', 'Salihli', 'Soma', 'Alaşehir', 'Saruhanlı', 'Demirci', 'Kula', 'Kırkağaç', 'Sarıgöl', 'Gördes', 'Selendi', 'Ahmetli', 'Gölmarmara', 'Köprübaşı'],
@@ -368,13 +453,15 @@ export function getCompleteDistrictsForProvince(
   lat?: number;
   lng?: number;
   notes?: string;
+  researchGroup?: string;
+  dataLevelNote?: string;
 }[] {
   // Check customized priority lists
   if (TURKEY_PROVINCE_DISTRICTS[plateInt]) {
     const list = TURKEY_PROVINCE_DISTRICTS[plateInt];
     const total = list.length;
     return list.map((d, idx) => {
-      // Merkez (idx 0) stays at province centroid, others distribute radially
+      // Merkez (idx 0) stays at WGS84 province center; other districts use visual schematic offset around center
       const angle = (idx * 2 * Math.PI) / Math.max(1, total - 1);
       const radius = idx === 0 ? 0 : 0.12 + ((idx % 3) * 0.05);
       const lat = Number((pLat + Math.sin(angle) * radius).toFixed(4));
@@ -385,9 +472,15 @@ export function getCompleteDistrictsForProvince(
         hasReliableData: d.hasStation,
         lat,
         lng,
-        notes: d.hasStation
-          ? 'Ulusal Hava Kalitesi İzleme Ağı (UHKİA) ve Meteoroloji İstasyonu Aktif'
-          : 'İlçe düzeyinde sensör verisi kısıtlıdır; il ortalaması ve ERA5 grid modeli baz alınmaktadır.'
+        researchGroup: d.researchGroup,
+        notes:
+          d.notes ||
+          (d.hasStation
+            ? 'Ulusal Hava Kalitesi İzleme Ağı (UHKİA) ve Meteoroloji İstasyonu Aktif'
+            : 'İlçe düzeyinde doğrudan ölçüm/hastalık istatistiği bulunmamaktadır; en yakın geçerli düzey il ortalaması ve ERA5-Land grid modelidir.'),
+        dataLevelNote: d.hasStation
+          ? `Hava/Meteoroloji: İlçe UHKİA/MGM istasyonu mevcut • Hastalık/Mortalite: ${provinceName} İl / NUTS-3 düzeyi (TÜİK & Sağlık Bakanlığı)`
+          : `İlçe düzeyinde doğrudan ölçüm verisi yoktur. En yakın geçerli idari düzey: ${provinceName} İl Ortalaması (ÇŞİDB/MGM) ve Copernicus ERA5-Land ızgarası.`
       };
     });
   }
@@ -410,16 +503,35 @@ export function getCompleteDistrictsForProvince(
         lat,
         lng,
         notes: isPrimary
-          ? 'UHKİA İstasyonu Aktif'
-          : 'İlçe düzeyinde sensör verisi kısıtlıdır; il ortalaması ve ERA5 grid modeli baz alınmaktadır.'
+          ? 'İl merkezi / birincil yerleşim UHKİA istasyonu aktif. Hastalık ve mortalite verileri il/bölge düzeyindedir.'
+          : 'İlçe düzeyinde doğrudan ölçüm veya hastalık verisi bulunmamaktadır; il ortalaması ve ERA5-Land grid modeli baz alınmaktadır.',
+        dataLevelNote: isPrimary
+          ? `Hava/Meteoroloji: Birincil UHKİA istasyonu • Hastalık/Mortalite: ${provinceName} İl / NUTS-3 düzeyi`
+          : `İlçe düzeyinde doğrudan sensör/hastalık verisi yoktur. En yakın geçerli idari düzey: ${provinceName} İl Ortalaması (ÇŞİDB/MGM) ve ERA5-Land ızgarası.`
       };
     });
   }
 
   // Fallback
   return [
-    { id: `${plateStr}-01`, name: `${provinceName} Merkez`, hasReliableData: true, lat: pLat, lng: pLng, notes: 'Merkez İstasyon Aktif' },
-    { id: `${plateStr}-02`, name: `${provinceName} Çevre Yerleşimler`, hasReliableData: false, lat: Number((pLat + 0.1).toFixed(4)), lng: Number((pLng + 0.1).toFixed(4)), notes: 'Sensör verisi kısıtlıdır.' }
+    {
+      id: `${plateStr}-01`,
+      name: `${provinceName} Merkez`,
+      hasReliableData: true,
+      lat: pLat,
+      lng: pLng,
+      notes: 'Merkez İstasyon Aktif',
+      dataLevelNote: `En yakın geçerli idari düzey: ${provinceName} İl Merkezi (ÇŞİDB/MGM)`
+    },
+    {
+      id: `${plateStr}-02`,
+      name: `${provinceName} Çevre Yerleşimler`,
+      hasReliableData: false,
+      lat: Number((pLat + 0.1).toFixed(4)),
+      lng: Number((pLng + 0.1).toFixed(4)),
+      notes: 'İlçe düzeyinde doğrudan ölçüm verisi kısıtlıdır; il ortalaması esas alınmaktadır.',
+      dataLevelNote: `En yakın geçerli idari düzey: ${provinceName} İl Ortalaması ve ERA5-Land ızgarası.`
+    }
   ];
 }
 
