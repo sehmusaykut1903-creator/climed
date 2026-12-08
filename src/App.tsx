@@ -14,10 +14,11 @@ import { AnalysisHubPage } from './components/pages/AnalysisHubPage';
 import { HealthProfilePage } from './components/pages/HealthProfilePage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { KnowledgeRecordModal } from './components/common/KnowledgeRecordModal';
+import { RegionalReportModal } from './components/common/RegionalReportModal';
 import { ClimedLogo } from './components/common/ClimedLogo';
 
 const MainLayout: React.FC = () => {
-  const { activeTab, setActiveTab } = useApp();
+  const { activeTab, setActiveTab, t } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -62,7 +63,7 @@ const MainLayout: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 px-3 sm:px-6 py-5 pb-24 lg:pb-12 min-w-0">
+        <main className="flex-1 px-3 sm:px-6 py-4 sm:py-5 safe-pb-nav lg:pb-12 min-w-0">
           {renderActiveTab()}
         </main>
       </div>
@@ -78,14 +79,14 @@ const MainLayout: React.FC = () => {
           >
             <ClimedLogo size="sm" showText={false} />
             <span>
-              <strong className="text-slate-900 dark:text-white">CLIMED</strong> — Climate, Environment, Medicine &amp; Individualized Health
+              <strong className="text-slate-900 dark:text-white">CLIMED</strong> — {t('appFullName')}
             </span>
           </button>
           <div className="text-center sm:text-right text-[11px]">
             <span className="font-semibold text-slate-700 dark:text-slate-200">
-              Proje Danışmanı: Prof. Dr. Vugar Ali TÜRKSOY
+              {t('supervisorLabel')}: Prof. Dr. Vugar Ali TÜRKSOY
             </span>{' '}
-            • Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT
+            • {t('researchTeamLabel')}: Şehmus AYKUT, Fatma Nur AYKUT
           </div>
         </div>
       </footer>
@@ -95,6 +96,9 @@ const MainLayout: React.FC = () => {
 
       {/* Global Scientific Knowledge Dossier Slide-Over */}
       <KnowledgeRecordModal />
+
+      {/* Global 17-Section Regional Research Report Generator Modal */}
+      <RegionalReportModal />
     </div>
   );
 };

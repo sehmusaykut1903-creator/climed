@@ -13,7 +13,28 @@ import {
 } from '../types';
 import { allProvinces } from '../data/provincesData';
 import { translations } from '../data/translations';
-import { ALL_INDICATORS, getIndicatorMeta } from '../data/indicatorsMetadata';
+import { getIndicatorMeta } from '../data/indicatorsMetadata';
+
+export type FontScaleOption = 'normal' | 'large' | 'xlarge';
+export type ComparisonModeOption = 'tr_only' | 'tr_uk';
+
+export interface ExtendedNotificationPreferences {
+  airQualityAlerts: boolean;
+  extremeHeatAlerts: boolean;
+  extremeColdAlerts: boolean;
+  environmentalExposureAlerts: boolean;
+  dataUpdateNotifications: boolean;
+  researchPlatformNotifications: boolean;
+}
+
+const DEFAULT_NOTIFICATIONS: ExtendedNotificationPreferences = {
+  airQualityAlerts: true,
+  extremeHeatAlerts: true,
+  extremeColdAlerts: false,
+  environmentalExposureAlerts: true,
+  dataUpdateNotifications: false,
+  researchPlatformNotifications: true
+};
 
 const DEFAULT_PROFILE: UserHealthProfile = {
   id: 'usr-synthetic-01',
@@ -70,6 +91,26 @@ interface AppContextType {
   setTheme: (theme: AppTheme) => void;
   toggleTheme: () => void;
 
+  // Accessibility & UI Preferences
+  fontScale: FontScaleOption;
+  setFontScale: (scale: FontScaleOption) => void;
+  reducedMotion: boolean;
+  setReducedMotion: (val: boolean) => void;
+  highContrast: boolean;
+  setHighContrast: (val: boolean) => void;
+
+  // Notifications & Privacy Preferences
+  notificationPrefs: ExtendedNotificationPreferences;
+  updateNotificationPrefs: (patch: Partial<ExtendedNotificationPreferences>) => void;
+  locationAccessEnabled: boolean;
+  setLocationAccessEnabled: (val: boolean) => void;
+
+  // Research Preferences
+  diseaseFocus: string;
+  setDiseaseFocus: (disease: string) => void;
+  comparisonMode: ComparisonModeOption;
+  setComparisonMode: (mode: ComparisonModeOption) => void;
+
   role: UserRole;
   setRole: (role: UserRole) => void;
 
@@ -115,6 +156,11 @@ interface AppContextType {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
 
+  // Global Regional Report Generator Modal
+  isRegionalReportOpen: boolean;
+  openRegionalReport: () => void;
+  closeRegionalReport: () => void;
+
   // Cross-App Scientific Knowledge & AI Interconnection
   activeKnowledgeTopicId: string | null;
   openKnowledgeTopic: (topicId: string) => void;
@@ -138,6 +184,17 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+function readBool(key: string, fallback: boolean): boolean {
+  try {
+    const val = localStorage.getItem(key);
+    if (val === 'true') return true;
+    if (val === 'false') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return fallback;
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<AppLanguage>(() => {
     const saved = localStorage.getItem('climed_lang') as AppLanguage;
@@ -148,44 +205,83 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [theme, setThemeState] = useState<AppTheme>(() => {
-    return (localStorage.getItem('climed_theme') as AppTheme) || 'system';
+    const saved = localStorage.getItem('climed_theme') as AppTheme;
+    return ['light', 'dark', 'system'].includes(saved) ? saved : 'system';
+  });
+
+  const [fontScale, setFontScale] = useState<FontScaleOption>(() => {
+    const saved = localStorage.getItem('climed_font_scale') as FontScaleOption;
+    return ['normal', 'large', 'xlarge'].includes(saved) ? saved : 'normal';
+  });
+
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => readBool('climed_reduced_motion', false));
+  const [highContrast, setHighContrast] = useState<boolean>(() => readBool('climed_high_contrast', false));
+  const [locationAccessEnabled, setLocationAccessEnabled] = useState<boolean>(() =>
+    readBool('climed_location_enabled', true)
+  );
+
+  const [notificationPrefs, setNotificationPrefs] = useState<ExtendedNotificationPreferences>(() => {
+    try {
+      const saved = localStorage.getItem('climed_notifications');
+      if (saved) return { ...DEFAULT_NOTIFICATIONS, ...JSON.parse(saved) };
+    } catch {
+      // fallback
+    }
+    return DEFAULT_NOTIFICATIONS;
+  });
+
+  const [diseaseFocus, setDiseaseFocus] = useState<string>(() => {
+    return localStorage.getItem('climed_disease_focus') || 'cardio_disease';
+  });
+
+  const [comparisonMode, setComparisonMode] = useState<ComparisonModeOption>(() => {
+    const saved = localStorage.getItem('climed_comparison_mode') as ComparisonModeOption;
+    return saved === 'tr_only' || saved === 'tr_uk' ? saved : 'tr_uk';
   });
 
   const [role, setRoleState] = useState<UserRole>(() => {
     return (localStorage.getItem('climed_role') as UserRole) || 'user';
   });
 
-  // 5 primary tabs: 'overview' (Map-first Home), 'map', 'analysis', 'profile', 'settings'
+  // 5 primary tabs: 'overview', 'map', 'analysis', 'profile', 'settings'
   const [activeTab, setActiveTab] = useState<string>('overview');
-  const [analysisSubTab, setAnalysisSubTab] = useState<string>('indicators');
+  const [analysisSubTab, setAnalysisSubTab] = useState<string>('comparison');
 
-  // International Country Selection
-  const [selectedCountry, setSelectedCountry] = useState<CountryCode>('TR');
-  const [selectedUkAuthorityId, setSelectedUkAuthorityId] = useState<string | null>('GB-ENG-E09000033');
+  // International Country Selection (persisted)
+  const [selectedCountry, setSelectedCountry] = useState<CountryCode>(() => {
+    const saved = localStorage.getItem('climed_country') as CountryCode;
+    return ['TR', 'GB', 'GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR'].includes(saved) ? saved : 'TR';
+  });
+  const [selectedUkAuthorityId, setSelectedUkAuthorityId] = useState<string | null>(() => {
+    return localStorage.getItem('climed_uk_authority') || 'GB-ENG-E09000033';
+  });
 
   // Map-First & Dynamic Chart Synchronized Filters
   const [selectedCategory, setSelectedCategory] = useState<IndicatorCategory>('toxic');
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string>('pm25');
   const [selectedRegion, setSelectedRegion] = useState<string>('All');
   const [selectedTimeRange, setSelectedTimeRange] = useState<string>('30d');
-  const [selectedProvinceId, setSelectedProvinceId] = useState<number>(6); // Default Ankara
+  const [selectedProvinceId, setSelectedProvinceId] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('climed_province_id'));
+    return saved >= 1 && saved <= 81 ? saved : 6; // Default Ankara
+  });
   const [selectedDistrictId, setSelectedDistrictId] = useState<string | null>('06-01');
   const [mapTileMode, setMapTileMode] = useState<MapTileMode>('street');
   const [chartType, setChartType] = useState<'line' | 'bar' | 'scatter'>('line');
   const [searchTerm, setSearchTerm] = useState<string>('');
+
+  // Regional Report Modal
+  const [isRegionalReportOpen, setIsRegionalReportOpen] = useState<boolean>(false);
+  const openRegionalReport = () => setIsRegionalReportOpen(true);
+  const closeRegionalReport = () => setIsRegionalReportOpen(false);
 
   // Cross-App Scientific Knowledge & AI Interconnection State
   const [activeKnowledgeTopicId, setActiveKnowledgeTopicId] = useState<string | null>(null);
   const [focusedRegionProfileId, setFocusedRegionProfileId] = useState<string | null>(null);
   const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
 
-  const openKnowledgeTopic = (topicId: string) => {
-    setActiveKnowledgeTopicId(topicId);
-  };
-
-  const closeKnowledgeTopic = () => {
-    setActiveKnowledgeTopicId(null);
-  };
+  const openKnowledgeTopic = (topicId: string) => setActiveKnowledgeTopicId(topicId);
+  const closeKnowledgeTopic = () => setActiveKnowledgeTopicId(null);
 
   const openRegionProfile = (regionIdOrName: string) => {
     setActiveKnowledgeTopicId(null);
@@ -220,11 +316,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const applyTheme = () => {
       const isDark = theme === 'dark' || (theme === 'system' && mediaQuery.matches);
-      if (isDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.toggle('dark', isDark);
     };
 
     applyTheme();
@@ -237,6 +329,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => mediaQuery.removeEventListener('change', listener);
   }, [theme]);
 
+  // Accessibility classes synchronization
+  useEffect(() => {
+    localStorage.setItem('climed_font_scale', fontScale);
+    document.documentElement.classList.remove('climed-font-large', 'climed-font-xlarge');
+    if (fontScale === 'large') document.documentElement.classList.add('climed-font-large');
+    if (fontScale === 'xlarge') document.documentElement.classList.add('climed-font-xlarge');
+  }, [fontScale]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_reduced_motion', String(reducedMotion));
+    document.documentElement.classList.toggle('climed-reduced-motion', reducedMotion);
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_high_contrast', String(highContrast));
+    document.documentElement.classList.toggle('climed-high-contrast', highContrast);
+  }, [highContrast]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_location_enabled', String(locationAccessEnabled));
+  }, [locationAccessEnabled]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_notifications', JSON.stringify(notificationPrefs));
+  }, [notificationPrefs]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_disease_focus', diseaseFocus);
+  }, [diseaseFocus]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_comparison_mode', comparisonMode);
+  }, [comparisonMode]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_country', selectedCountry);
+  }, [selectedCountry]);
+
+  useEffect(() => {
+    if (selectedUkAuthorityId) {
+      localStorage.setItem('climed_uk_authority', selectedUkAuthorityId);
+    }
+  }, [selectedUkAuthorityId]);
+
+  useEffect(() => {
+    localStorage.setItem('climed_province_id', String(selectedProvinceId));
+  }, [selectedProvinceId]);
+
   const toggleTheme = () => {
     const isCurrentlyDark = document.documentElement.classList.contains('dark');
     setThemeState(isCurrentlyDark ? 'light' : 'dark');
@@ -244,6 +384,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     localStorage.setItem('climed_lang', language);
+    document.documentElement.lang = language;
   }, [language]);
 
   useEffect(() => {
@@ -255,8 +396,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [userProfile]);
 
   const t = (key: string): string => {
-    const langDict = translations[language] || translations.tr;
-    return langDict[key] || translations.tr[key] || key;
+    const langDict = translations[language] || translations.en;
+    return langDict[key] || translations.en[key] || translations.tr[key] || key;
+  };
+
+  const updateNotificationPrefs = (patch: Partial<ExtendedNotificationPreferences>) => {
+    setNotificationPrefs((prev) => ({ ...prev, ...patch }));
   };
 
   const selectedProvince =
@@ -299,14 +444,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const exportData = {
       platform: 'CLIMED Environmental Health Intelligence Prototype',
       exportDate: new Date().toISOString(),
-      disclaimer: 'Bu dosya yalnızca akademik/gösterim amaçlı kişisel sağlık verilerini içerir.',
-      profile: userProfile
+      language,
+      disclaimer: t('demoNotice'),
+      profile: userProfile,
+      preferences: {
+        theme,
+        fontScale,
+        reducedMotion,
+        highContrast,
+        notificationPrefs,
+        locationAccessEnabled,
+        diseaseFocus,
+        comparisonMode
+      }
     };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `CLIMED_Saglik_Profili_${userProfile.fullName.replace(/\s+/g, '_')}.json`;
+    a.download = `CLIMED_Profile_${userProfile.fullName.replace(/\s+/g, '_')}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -316,7 +472,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetSyntheticData = () => {
     setUserProfile(DEFAULT_PROFILE);
+    setNotificationPrefs(DEFAULT_NOTIFICATIONS);
+    setFontScale('normal');
+    setReducedMotion(false);
+    setHighContrast(false);
+    setLocationAccessEnabled(true);
+    setDiseaseFocus('cardio_disease');
+    setComparisonMode('tr_uk');
     localStorage.removeItem('climed_profile');
+    localStorage.removeItem('climed_notifications');
+    localStorage.removeItem('climed_font_scale');
+    localStorage.removeItem('climed_reduced_motion');
+    localStorage.removeItem('climed_high_contrast');
+    localStorage.removeItem('climed_location_enabled');
+    localStorage.removeItem('climed_disease_focus');
+    localStorage.removeItem('climed_comparison_mode');
   };
 
   return (
@@ -328,6 +498,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         setTheme: setThemeState,
         toggleTheme,
+        fontScale,
+        setFontScale,
+        reducedMotion,
+        setReducedMotion,
+        highContrast,
+        setHighContrast,
+        notificationPrefs,
+        updateNotificationPrefs,
+        locationAccessEnabled,
+        setLocationAccessEnabled,
+        diseaseFocus,
+        setDiseaseFocus,
+        comparisonMode,
+        setComparisonMode,
         role,
         setRole: setRoleState,
         activeTab,
@@ -359,6 +543,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setChartType,
         searchTerm,
         setSearchTerm,
+        isRegionalReportOpen,
+        openRegionalReport,
+        closeRegionalReport,
         activeKnowledgeTopicId,
         openKnowledgeTopic,
         closeKnowledgeTopic,

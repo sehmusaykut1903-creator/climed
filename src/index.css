@@ -5,12 +5,57 @@
   :root {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+  html {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.climed-font-large {
+    font-size: 112%;
+  }
+  html.climed-font-xlarge {
+    font-size: 122%;
+  }
+  html.climed-reduced-motion *,
+  html.climed-reduced-motion *::before,
+  html.climed-reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.climed-high-contrast {
+    filter: contrast(1.12);
+  }
+  html.climed-high-contrast button:focus-visible,
+  html.climed-high-contrast a:focus-visible,
+  html.climed-high-contrast select:focus-visible,
+  html.climed-high-contrast input:focus-visible {
+    outline: 3px solid #0d9488 !important;
+    outline-offset: 2px !important;
   }
   body {
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
+}
+
+/* Safe-area helpers for iPhone Safari & Standalone PWA */
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-pb-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Custom leaflet map adjustments */
@@ -20,6 +65,7 @@
   border-radius: inherit;
   z-index: 10;
   font-family: 'Plus Jakarta Sans', sans-serif !important;
+  touch-action: pan-x pan-y;
 }
 
 .leaflet-popup-content-wrapper {

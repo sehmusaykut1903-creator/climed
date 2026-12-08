@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "CLIMED – Climate, Environment, Medicine & Individualized Health",
+  "short_name": "CLIMED",
+  "description": "International environmental health intelligence, spatial epidemiology, and individualized public health platform for Türkiye and the United Kingdom.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081523",
+  "theme_color": "#081523",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/climed-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

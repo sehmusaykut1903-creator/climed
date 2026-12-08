@@ -5,6 +5,7 @@ import { CategorySelector } from '../map/CategorySelector';
 import { LeafletMainMap } from '../map/LeafletMainMap';
 import { SingleDynamicChart } from '../map/SingleDynamicChart';
 import { ScientificSubInfo } from '../map/ScientificSubInfo';
+import { RegionalIntelligencePanel } from '../common/RegionalIntelligencePanel';
 
 export const TurkeyMapPage: React.FC = () => {
   return (
@@ -24,7 +25,10 @@ export const TurkeyMapPage: React.FC = () => {
       {/* 4. Single Dynamic Chart (One large synchronized chart: Time Series or Province Ranking with WHO bands) */}
       <SingleDynamicChart />
 
-      {/* 5. Sub-Explanation & Scientific Evidence Area */}
+      {/* 5. Context-Sensitive Regional Environmental Health Intelligence */}
+      <RegionalIntelligencePanel />
+
+      {/* 6. Sub-Explanation & Scientific Evidence Area */}
       <ScientificSubInfo />
     </div>
   );

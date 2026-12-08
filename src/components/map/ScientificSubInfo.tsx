@@ -6,6 +6,7 @@ import {
   getRegionProfileByNameOrId
 } from '../../data/scientificKnowledgeBase';
 import { YOZGAT_CASE_STUDY } from '../../data/provinceEnvironmentalProfiles';
+import { getLocalizedIndicatorName } from '../../utils/i18nHelpers';
 import {
   BookOpen,
   HelpCircle,
@@ -25,6 +26,7 @@ import {
 
 export const ScientificSubInfo: React.FC = () => {
   const {
+    language,
     currentIndicatorMeta,
     selectedProvince,
     setSelectedProvinceId,
@@ -42,15 +44,20 @@ export const ScientificSubInfo: React.FC = () => {
 
   const matchedTopics = getKnowledgeTopicsByIndicator(currentIndicatorMeta.id, 4);
   const regionProfile = getRegionProfileByNameOrId(selectedProvince.region);
+  const localizedIndName = getLocalizedIndicatorName(
+    currentIndicatorMeta.id,
+    language,
+    currentIndicatorMeta.name
+  );
 
   return (
     <div className="bg-white dark:bg-[#17263D] p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5 transition-colors">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+          <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
           <h3 className="font-bold text-base text-slate-900 dark:text-white">
-            {currentIndicatorMeta.name} — Bilimsel Açıklama ve Epidemiyolojik Değerlendirme
+            {localizedIndName} — {t('sciEvalTitle')}
           </h3>
         </div>
         <DemoBadge variant="compact" />
@@ -273,7 +280,7 @@ export const ScientificSubInfo: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <BookOpen className="w-4 h-4 text-teal-600" />
-              Bu Gösterge ve Bölgeyle Bağlantılı Bilimsel Bilgi Kayıtları
+              {t('sciConnectedRecords')}
             </span>
             {regionProfile && (
               <button
@@ -281,7 +288,7 @@ export const ScientificSubInfo: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-teal-500/40 text-[11px] font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition cursor-pointer self-start sm:self-auto"
               >
                 <MapPin className="w-3.5 h-3.5" />
-                {regionProfile.name} Profilini Aç
+                {regionProfile.name} — {t('sciOpenRegionProfile')}
               </button>
             )}
           </div>
@@ -315,11 +322,11 @@ export const ScientificSubInfo: React.FC = () => {
 
       {/* Supervisor Research & Knowledge Hub Quick Action */}
       <div className="p-4 rounded-2xl bg-gradient-to-r from-teal-500/10 via-emerald-500/10 to-transparent border border-teal-500/20 text-xs space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span className="font-bold text-slate-900 dark:text-white">
-              Akademik Danışman Araştırmaları &amp; İlgili Literatür
+              {t('sciSupervisorResearchTitle')}
             </span>
           </div>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-semibold">
@@ -329,7 +336,7 @@ export const ScientificSubInfo: React.FC = () => {
         <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
           {selectedProvince.name === 'Yozgat'
             ? 'Yozgat Bozok Üniversitesi Halk Sağlığı Anabilim Dalı bünyesinde; içme/çeşme suyu jeokimyası (3 ayrı seri), ağır metal biyomonitörizasyonu, mikroplastikler ve kardiyovasküler/metabolik hastalıklar üzerine yürütülen hakemli çalışmalar platformun kanıt tabanına entegre edilmiştir.'
-            : `${currentIndicatorMeta.name} göstergesi ile ilgili moleküler toksikoloji, biyomarkerlar (PTX3, VCAM-1) ve klinik kohort bulguları platformumuzun Bilimsel Kanıt ve Bilgi Tabanı modüllerinde ayrıntılı olarak incelenmektedir.`}
+            : `${localizedIndName} — ${t('sciSupervisorResearchTitle')}.`}
         </p>
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
@@ -339,7 +346,7 @@ export const ScientificSubInfo: React.FC = () => {
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-[11px] hover:bg-teal-700 transition shadow-xs cursor-pointer"
           >
-            <span>Doğrulanmış Yayınları İncele</span>
+            <span>{t('sciBrowseVerifiedPubs')}</span>
             <ExternalLink className="w-3 h-3" />
           </button>
           <button
@@ -349,18 +356,18 @@ export const ScientificSubInfo: React.FC = () => {
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-[11px] hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer"
           >
-            <span>7 Bölge &amp; BK Bilgi Tabanı</span>
+            <span>{t('sciRegionsKbBtn')}</span>
           </button>
           <button
             onClick={() =>
               askAiTopic(
-                `${selectedProvince.name} (${selectedProvince.region} Bölgesi) için ${currentIndicatorMeta.name} göstergesinin sağlık etkilerini, DSÖ 2021 ortalama süresi ve kılavuz eşiğini, il düzeyindeki çevresel odağını ve kırılgan grupları değerlendir.`
+                `${selectedProvince.name} (${selectedProvince.region}) — ${localizedIndName}: health impacts, WHO 2021 guideline threshold, regional focus, and vulnerable groups.`
               )
             }
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-teal-700 dark:text-teal-300 border border-teal-500/40 font-semibold text-[11px] hover:bg-teal-50 dark:hover:bg-teal-950/40 transition cursor-pointer"
           >
             <Sparkles className="w-3 h-3" />
-            <span>CLIMED AI ile Yorumla</span>
+            <span>{t('sciAskAiBtn')}</span>
           </button>
         </div>
       </div>

@@ -83,7 +83,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={() => setCollapsed(!collapsed)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              title={collapsed ? 'Genişlet' : 'Daralt'}
+              title={collapsed ? t('sidebarExpand') : t('sidebarCollapse')}
+              aria-label={collapsed ? t('sidebarExpand') : t('sidebarCollapse')}
             >
               {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
