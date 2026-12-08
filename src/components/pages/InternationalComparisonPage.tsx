@@ -44,7 +44,7 @@ import {
 } from 'recharts';
 
 export const InternationalComparisonPage: React.FC = () => {
-  const { theme, openKnowledgeTopic, openRegionProfile, askAiTopic } = useApp();
+  const { theme, openKnowledgeTopic, openRegionProfile, askAiTopic, t } = useApp();
 
   const [countryCodeA, setCountryCodeA] = useState<CountryCode>('TR');
   const [countryCodeB, setCountryCodeB] = useState<CountryCode>('GB-ENG');
@@ -251,9 +251,12 @@ export const InternationalComparisonPage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
-              {currentIndicator.name}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
+                {currentIndicator.name}
+              </span>
+              <DemoBadge variant="compact" />
+            </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black text-slate-900 dark:text-white">
                 {valA}
@@ -306,9 +309,12 @@ export const InternationalComparisonPage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 space-y-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
-              {currentIndicator.name}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
+                {currentIndicator.name}
+              </span>
+              <DemoBadge variant="compact" />
+            </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black text-slate-900 dark:text-white">
                 {valB}
@@ -378,16 +384,17 @@ export const InternationalComparisonPage: React.FC = () => {
       <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
               <BarChart3 className="w-4 h-4 text-teal-600" />
-              Çoklu Gösterge Karşılaştırma Grafiği (Multi-Indicator Benchmark)
+              Çoklu Gösterge Karşılaştırma Grafiği (Prototip Gösterim Profili)
+              <DemoBadge variant="compact" />
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Hava kirliliği, diyet ve kardiyorespiratuar hastalık göstergelerinin iki ülke arasındaki eşzamanlı seviyeleri
+              Örnekleyici ülke profili değerleri (resmî 2025–2026 ulusal kıyaslama verileri aşağıdaki ayrı bölümde kaynak ve tarihleriyle sunulmuştur)
             </p>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
-            Kaynak: ÇŞİDB, DEFRA, TÜİK, ONS & WHO
+          <span className="text-[11px] font-mono text-amber-700 dark:text-amber-300 font-semibold">
+            {t('mapSyntheticModelBadge')}
           </span>
         </div>
 
@@ -450,12 +457,17 @@ export const InternationalComparisonPage: React.FC = () => {
       <div className="p-5 rounded-2xl bg-white dark:bg-[#17263D] border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Thermometer className="w-4 h-4 text-teal-600" />
-              2025–2026 Resmî Türkiye–Birleşik Krallık Kıyaslama Verileri
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              MGM 2025, UK Met Office 2025, DWI/DAERA/DWQR 2025, TÜİK 2025 ve OHID (26 Kasım 2026) kaynaklı doğrulanmış karşılaştırmalı göstergeler
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <Thermometer className="w-4 h-4 text-teal-600" />
+                2025–2026 Resmî Türkiye–Birleşik Krallık Kıyaslama Verileri
+              </h3>
+              <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                RESMÎ REFERANS (SENTETİK DEĞİLDİR)
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              MGM 2025, UK Met Office 2025, DWI/DAERA/DWQR 2025, TÜİK 2025 ve OHID (26 Kasım 2026) kaynaklı doğrulanmış ulusal veriler (yukarıdaki prototip/demo profillerden ayrı tutulur)
             </p>
           </div>
           <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
@@ -771,9 +783,14 @@ export const InternationalComparisonPage: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[11.5px] text-slate-600 dark:text-slate-300">
-          <strong>Coğrafi Hiyerarşi Notu:</strong> {activeUkHierarchy.structureNote}
-        </p>
+        <div className="space-y-1.5">
+          <p className="text-[11.5px] text-slate-600 dark:text-slate-300">
+            <strong>Coğrafi Hiyerarşi Notu:</strong> {activeUkHierarchy.structureNote}
+          </p>
+          <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] text-indigo-900 dark:text-indigo-200">
+            <strong>Harita Kapsamı Ayrımı:</strong> Bu tablo Birleşik Krallık’ın tam resmî idari referans listelerini (9 + 32 + 22 + 11 = 74 birim) sunar. İnteraktif harita görünümünde ise şu an yalnızca <strong>9 temsili BK yerel otorite işaretçisi</strong> (İngiltere 5, İskoçya 2, Galler 1, Kuzey İrlanda 1) nokta bazında gösterilmektedir; tüm BK otoriteleri haritada tekil olarak çizilmemiştir ve poligon sınırı içermez.
+          </div>
+        </div>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-left border-collapse text-xs min-w-[560px]">

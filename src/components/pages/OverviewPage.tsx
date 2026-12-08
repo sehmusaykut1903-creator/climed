@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { DemoBadge } from '../common/DemoBadge';
+import { CLIMED_LOGO_SRC, CLIMED_LOGO_ALT } from '../common/ClimedLogo';
 import {
   Globe,
   Map,
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const OverviewPage: React.FC = () => {
-  const { setActiveTab, selectedProvince, allProvincesList, setAnalysisSubTab } = useApp();
+  const { setActiveTab, selectedProvince, allProvincesList, setAnalysisSubTab, t } = useApp();
 
   return (
     <div className="space-y-6">
@@ -31,54 +32,67 @@ export const OverviewPage: React.FC = () => {
       <div className="p-6 rounded-3xl bg-gradient-to-br from-[#101B2D] via-[#17263D] to-[#0D9488]/40 text-white border border-slate-700/80 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 space-y-4 max-w-4xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-mono font-bold border border-teal-400/30">
-              International British Congress Special Edition
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700">
-              Akademik Çevresel Sağlık İstihbaratı
-            </span>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6">
+          {/* Official CLIMED Emblem Showcase */}
+          <div className="flex-shrink-0 w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-3xl overflow-hidden bg-[#081523] p-1.5 flex items-center justify-center ring-1 ring-cyan-400/40 shadow-2xl shadow-teal-950/60">
+            <img
+              src={CLIMED_LOGO_SRC}
+              alt={CLIMED_LOGO_ALT}
+              width={512}
+              height={512}
+              className="w-full h-full object-contain"
+            />
           </div>
 
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              CLIMED – Bütünleşik Çevresel Sağlık ve Mekansal Epidemiyoloji Platformu
-            </h1>
-            <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-              İklim değişikliği, hava ve su kirliliği, toksikolojik maruziyet ve beslenme faktörlerinin
-              kronik hastalıklar üzerindeki etkilerini Türkiye’nin 81 ili ve Birleşik Krallık genelinde analiz eden
-              uluslararası araştırma ve halk sağlığı istihbarat sistemi.
-            </p>
-          </div>
+          <div className="flex-1 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-mono font-bold border border-teal-400/30">
+                International British Congress Special Edition
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 text-xs font-medium border border-slate-700">
+                Akademik Çevresel Sağlık İstihbaratı
+              </span>
+            </div>
 
-          <div className="pt-2 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="text-slate-300">
-              <span className="text-slate-400 block text-[11px]">Proje Danışmanı:</span>
-              <strong className="text-teal-300 font-bold">Prof. Dr. Vugar Ali TÜRKSOY</strong>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                CLIMED – Bütünleşik Çevresel Sağlık ve Mekansal Epidemiyoloji Platformu
+              </h1>
+              <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+                İklim değişikliği, hava ve su kirliliği, toksikolojik maruziyet ve beslenme faktörlerinin
+                kronik hastalıklar üzerindeki etkilerini Türkiye’nin 81 ili ve Birleşik Krallık genelinde analiz eden
+                uluslararası araştırma ve halk sağlığı istihbarat sistemi.
+              </p>
             </div>
-            <div className="text-slate-300">
-              <span className="text-slate-400 block text-[11px]">Araştırma Ekibi:</span>
-              <span className="font-medium text-slate-200">Şehmus AYKUT • Fatma Nur AYKUT</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setActiveTab('map')}
-                className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition transform active:scale-95"
-              >
-                <Map className="w-4 h-4" />
-                İnteraktif Haritayı Başlat
-              </button>
-              <button
-                onClick={() => {
-                  setActiveTab('analysis');
-                  setAnalysisSubTab('comparison');
-                }}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center gap-1.5 border border-white/20 transition"
-              >
-                <Globe className="w-4 h-4 text-teal-300" />
-                Uluslararası Karşılaştırma
-              </button>
+
+            <div className="pt-2 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="text-slate-300">
+                <span className="text-slate-400 block text-[11px]">Proje Danışmanı:</span>
+                <strong className="text-teal-300 font-bold">Prof. Dr. Vugar Ali TÜRKSOY</strong>
+              </div>
+              <div className="text-slate-300">
+                <span className="text-slate-400 block text-[11px]">Araştırma Ekibi:</span>
+                <span className="font-medium text-slate-200">Şehmus AYKUT • Fatma Nur AYKUT</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActiveTab('map')}
+                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition transform active:scale-95"
+                >
+                  <Map className="w-4 h-4" />
+                  İnteraktif Haritayı Başlat
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveTab('analysis');
+                    setAnalysisSubTab('comparison');
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center gap-1.5 border border-white/20 transition"
+                >
+                  <Globe className="w-4 h-4 text-teal-300" />
+                  Uluslararası Karşılaştırma
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -86,13 +100,16 @@ export const OverviewPage: React.FC = () => {
 
       {/* 5 Key Analysis Pillars Executive Overview */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-            <Activity className="w-4 h-4 text-teal-600" />
-            5 Temel Çevresel Sağlık Sütunu (National Epidemiological Snapshot)
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <Activity className="w-4 h-4 text-teal-600" />
+              5 Temel Çevresel Sağlık Sütunu
+            </h2>
+            <DemoBadge variant="compact" />
+          </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Seçili İl: <strong>{selectedProvince.name}</strong> ({selectedProvince.region})
+            {t('selectedLocation')}: <strong>{selectedProvince.name}</strong> ({selectedProvince.region}) • {selectedProvince.dataQuality}
           </span>
         </div>
 
@@ -202,14 +219,14 @@ export const OverviewPage: React.FC = () => {
               Türkiye 81 İl ve İlçe Düzeyi Mekansal Analiz Haritası
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              OpenStreetMap ve Leaflet altyapısıyla hazırlanan interaktif haritada il ve ilçe bazlı sensör verilerini,
-              koroplet yoğunluk katmanlarını ve zaman serisi dinamik grafiklerini inceleyebilirsiniz.
+              OpenStreetMap ve Leaflet altyapısıyla hazırlanan işaretçi tabanlı (marker-based) haritada 81 il ve şematik ilçe referans noktalarını,
+              nitel il profillerini ve sentetik/demo gösterge zaman serilerini inceleyebilirsiniz (doğrulanmış sınır poligonu veya koroplet içermez).
             </p>
           </div>
 
           <div className="pt-2 flex items-center justify-between">
             <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-              {allProvincesList.length} İl • {allProvincesList.reduce((acc, p) => acc + p.districts.length, 0)} İlçe • 36 Bilimsel Gösterge
+              {allProvincesList.length} İl • {allProvincesList.reduce((acc, p) => acc + p.districts.length, 0)} İlçe (Şematik Nokta) • 36 Gösterge
             </span>
             <button
               onClick={() => setActiveTab('map')}

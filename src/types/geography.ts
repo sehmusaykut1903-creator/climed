@@ -26,7 +26,7 @@ export interface UniversalAdminUnit {
   population: number;
   areaKm2?: number;
   hasReliableData: boolean;
-  dataQuality: 'Yüksek' | 'Orta' | 'Sınırlı' | 'Modelleme';
+  dataQuality: 'Yüksek' | 'Orta' | 'Sınırlı' | 'Modelleme' | 'Sentetik / Demo';
   notes?: string;
   monitoringStationsCount?: number;
   indicators: Record<string, number>;

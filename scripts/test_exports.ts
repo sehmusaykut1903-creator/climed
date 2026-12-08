@@ -49,9 +49,9 @@ const apaPath = path.join(outputDir, 'test_export_apa7.txt');
 fs.writeFileSync(apaPath, apaContent, 'utf8');
 console.log('3. APA 7 file created:', apaPath, `(Bytes: ${fs.statSync(apaPath).size})`);
 
-// 4. DOCX (Word XML compatible)
-const docxXmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-<head><title>CLIMED Research Report</title>
+// 4. Word-compatible .doc (HTML-based document, not native .docx)
+const wordCompatibleHtmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset="UTF-8" /><title>CLIMED Research Report (HTML-based)</title>
 <style>
 body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; color: #1e293b; }
 h1 { color: #0f766e; font-size: 18pt; border-bottom: 2px solid #0f766e; padding-bottom: 4px; }
@@ -67,24 +67,24 @@ th { background-color: #f1f5f9; font-weight: bold; }
 <p><strong>Academic Supervisor:</strong> Prof. Dr. Vugar Ali TÜRKSOY | <strong>Department of Public Health</strong></p>
 <p><strong>Research Team:</strong> Şehmus AYKUT, Fatma Nur AYKUT</p>
 <div class="notice">
-<strong>ACADEMIC RESEARCH &amp; DEMONSTRATION NOTICE:</strong>
-This report was compiled for spatial epidemiology and international congress presentation. Not for clinical diagnosis.
+<strong>SYNTHETIC / DEMO DATA &amp; ACADEMIC NOTICE:</strong>
+Province-level indicator figures are synthetic demonstration model values, NOT direct measurements from UHKİA, MGM, DSİ, or TÜİK. Not for clinical diagnosis.
 </div>
-<h2>Indicator Assessment: ${testProvince.name} (${testProvince.plate})</h2>
+<h2>Indicator Assessment (DEMO / SYNTHETIC): ${testProvince.name} (${testProvince.plate})</h2>
 <table>
-<tr><th>Indicator</th><th>Observed Value</th><th>Data Source</th><th>Quality</th></tr>
+<tr><th>Indicator</th><th>Modelled Demo Value</th><th>Data Source</th><th>Quality</th></tr>
 <tr><td>Fine Particulate Matter (PM2.5)</td><td>${testProvince.indicators.pm25} µg/m³</td><td>${testProvince.dataSource}</td><td>${testProvince.dataQuality}</td></tr>
 <tr><td>Nitrogen Dioxide (NO2)</td><td>${testProvince.indicators.no2} µg/m³</td><td>${testProvince.dataSource}</td><td>${testProvince.dataQuality}</td></tr>
 </table>
 </body>
 </html>`;
-const docxPath = path.join(outputDir, 'test_export.doc');
-fs.writeFileSync(docxPath, docxXmlContent, 'utf8');
-console.log('4. Word (DOCX/HTML) file created:', docxPath, `(Bytes: ${fs.statSync(docxPath).size})`);
+const wordDocPath = path.join(outputDir, 'test_export.doc');
+fs.writeFileSync(wordDocPath, wordCompatibleHtmlContent, 'utf8');
+console.log('4. Word-compatible .doc (HTML-based) file created:', wordDocPath, `(Bytes: ${fs.statSync(wordDocPath).size})`);
 
-// 5. PDF (Printable HTML Document)
-const pdfHtmlPath = path.join(outputDir, 'test_export_printable.html');
-fs.writeFileSync(pdfHtmlPath, docxXmlContent, 'utf8');
-console.log('5. Printable HTML/PDF file created:', pdfHtmlPath, `(Bytes: ${fs.statSync(pdfHtmlPath).size})`);
+// 5. Printable HTML document (for browser Print / Save as PDF)
+const printableHtmlPath = path.join(outputDir, 'test_export_printable.html');
+fs.writeFileSync(printableHtmlPath, wordCompatibleHtmlContent, 'utf8');
+console.log('5. Printable HTML file (for browser printing) created:', printableHtmlPath, `(Bytes: ${fs.statSync(printableHtmlPath).size})`);
 
-console.log('\nAll 5 export files verified and valid!');
+console.log('\nAll 5 export files (CSV, BibTeX, APA 7 .txt, HTML-based .doc, Printable .html) verified and valid!');

@@ -476,16 +476,18 @@ export function getCompleteDistrictsForProvince(
         notes:
           d.notes ||
           (d.hasStation
-            ? 'Ulusal Hava Kalitesi İzleme Ağı (UHKİA) ve Meteoroloji İstasyonu Aktif'
-            : 'İlçe düzeyinde doğrudan ölçüm/hastalık istatistiği bulunmamaktadır; en yakın geçerli düzey il ortalaması ve ERA5-Land grid modelidir.'),
+            ? 'Referans istasyon kapsamı işaretli (canlı ölçüm akışı bağlı değildir; il göstergeleri sentetik/demo modelidir).'
+            : 'İlçe düzeyinde doğrudan ölçüm veya hastalık istatistiği bulunmamaktadır; harita noktası şematik ofset ile yerleştirilmiş yaklaşık görselleştirme koordinatıdır.'),
         dataLevelNote: d.hasStation
-          ? `Hava/Meteoroloji: İlçe UHKİA/MGM istasyonu mevcut • Hastalık/Mortalite: ${provinceName} İl / NUTS-3 düzeyi (TÜİK & Sağlık Bakanlığı)`
-          : `İlçe düzeyinde doğrudan ölçüm verisi yoktur. En yakın geçerli idari düzey: ${provinceName} İl Ortalaması (ÇŞİDB/MGM) ve Copernicus ERA5-Land ızgarası.`
+          ? `Koordinat Notu: Yaklaşık harita görselleştirme noktası (doğrulanmış ilçe sentroidi veya sınır poligonu değildir). İdari Referans: ${provinceName} İl / NUTS-3 düzeyi.`
+          : `Koordinat Notu: Şematik ofsetli yaklaşık görselleştirme noktası (doğrulanmış ilçe sentroidi/poligonu değildir). İlçe düzeyinde doğrudan sensör veya hastalık ölçümü bulunmamaktadır.`
       };
     });
   }
 
-  // Use the comprehensive official district registry
+  // Use the comprehensive official district name registry with schematic visualization offsets
+  // NOTE: Coordinates below are schematic radial offsets around the provincial center for marker display ONLY.
+  // They are NOT verified district centroids or administrative boundary polygons.
   const names = COMMON_DISTRICTS_DICT[plateInt];
   if (names && names.length > 0) {
     const total = names.length;
@@ -503,11 +505,11 @@ export function getCompleteDistrictsForProvince(
         lat,
         lng,
         notes: isPrimary
-          ? 'İl merkezi / birincil yerleşim UHKİA istasyonu aktif. Hastalık ve mortalite verileri il/bölge düzeyindedir.'
-          : 'İlçe düzeyinde doğrudan ölçüm veya hastalık verisi bulunmamaktadır; il ortalaması ve ERA5-Land grid modeli baz alınmaktadır.',
+          ? 'Birincil yerleşim referans noktası (canlı UHKİA/MGM ölçüm akışı bağlı değildir; il düzeyindeki sayısal değerler sentetik/demo modelidir).'
+          : 'İlçe düzeyinde doğrudan sensör veya hastalık verisi bulunmamaktadır; şematik görselleştirme noktasıdır.',
         dataLevelNote: isPrimary
-          ? `Hava/Meteoroloji: Birincil UHKİA istasyonu • Hastalık/Mortalite: ${provinceName} İl / NUTS-3 düzeyi`
-          : `İlçe düzeyinde doğrudan sensör/hastalık verisi yoktur. En yakın geçerli idari düzey: ${provinceName} İl Ortalaması (ÇŞİDB/MGM) ve ERA5-Land ızgarası.`
+          ? `Yaklaşık Görselleştirme Koordinatı (şematik ofset — doğrulanmış ilçe sentroidi veya idari sınır poligonu değildir). En yakın idari düzey: ${provinceName} İl / NUTS-3.`
+          : `Yaklaşık Görselleştirme Koordinatı (şematik ofset — doğrulanmış ilçe sentroidi veya sınır poligonu değildir). İlçe bazında doğrudan ölçüm verisi yoktur.`
       };
     });
   }
@@ -520,8 +522,8 @@ export function getCompleteDistrictsForProvince(
       hasReliableData: true,
       lat: pLat,
       lng: pLng,
-      notes: 'Merkez İstasyon Aktif',
-      dataLevelNote: `En yakın geçerli idari düzey: ${provinceName} İl Merkezi (ÇŞİDB/MGM)`
+      notes: 'İl merkezi referans noktası (sayısal gösterge değerleri sentetik/demo modelidir).',
+      dataLevelNote: `Yaklaşık il merkezi görselleştirme noktası (${provinceName} İl Merkezi; sınır poligonu değildir).`
     },
     {
       id: `${plateStr}-02`,
@@ -529,8 +531,8 @@ export function getCompleteDistrictsForProvince(
       hasReliableData: false,
       lat: Number((pLat + 0.1).toFixed(4)),
       lng: Number((pLng + 0.1).toFixed(4)),
-      notes: 'İlçe düzeyinde doğrudan ölçüm verisi kısıtlıdır; il ortalaması esas alınmaktadır.',
-      dataLevelNote: `En yakın geçerli idari düzey: ${provinceName} İl Ortalaması ve ERA5-Land ızgarası.`
+      notes: 'İlçe düzeyinde doğrudan ölçüm verisi bulunmamaktadır; şematik ofset ile gösterilmektedir.',
+      dataLevelNote: `Yaklaşık görselleştirme noktası (doğrulanmış ilçe sentroidi veya sınır poligonu değildir).`
     }
   ];
 }

@@ -115,12 +115,15 @@ export const Header: React.FC<HeaderProps> = ({
             {isSidebarOpenMobile ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <div
+          <button
+            type="button"
             onClick={() => setActiveTab('overview')}
-            className="cursor-pointer"
+            aria-label="CLIMED – Climate, Environment, Medicine & Individualized Health"
+            title="CLIMED – Genel Bakış"
+            className="flex items-center shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 transition-opacity hover:opacity-95 cursor-pointer"
           >
-            <ClimedLogo size="sm" showSubtitle={false} />
-          </div>
+            <ClimedLogo size="sm" showSubtitle={true} compactMobile={true} />
+          </button>
         </div>
 
         {/* Center: Global Search & Province Quick Switcher */}

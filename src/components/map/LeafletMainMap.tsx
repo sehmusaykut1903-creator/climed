@@ -480,13 +480,13 @@ export const LeafletMainMap: React.FC = () => {
         const color = getColor(val);
         const isSelected = prov.id === selectedProvinceId;
 
-        // Visual distinction: In-situ verified station vs grid model vs missing
-        // For provinces, primary station is considered in-situ verified
+        // Visual distinction: marker-based synthetic demo indicators (never mislabeled as in-situ verified stations)
+        const isSynthetic = prov.dataQuality === 'Sentetik / Demo';
         const markerBorder = isSelected
           ? '3px solid #ffffff'
-          : prov.dataQuality === 'Yüksek'
-            ? '2px solid rgba(255,255,255,0.95)'
-            : '2px dashed rgba(255,255,255,0.7)';
+          : isSynthetic
+            ? '2px dashed rgba(255,255,255,0.85)'
+            : '2px solid rgba(255,255,255,0.95)';
 
         const customIcon = L.divIcon({
           className: 'custom-leaflet-marker',
@@ -523,18 +523,16 @@ export const LeafletMainMap: React.FC = () => {
           setSelectedDistrictId(firstValidDistrict ? firstValidDistrict.id : null);
         });
 
-        const statusBadge = prov.dataQuality === 'Yüksek'
-          ? '<span style="background: rgba(16,185,129,0.2); color: #34d399; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700;">İn-situ Doğrulanmış İstasyon</span>'
-          : '<span style="background: rgba(245,158,11,0.2); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700;">Model / Grid Analizi</span>';
+        const statusBadge = `<span style="background: rgba(245,158,11,0.22); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 700;">${t('mapSyntheticModelBadge')}</span>`;
 
         const popupContent = `
-          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 240px; max-width: 290px;">
+          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 245px; max-width: 300px;">
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 4px;">
               <strong style="font-size: 14px; color: #fff;">${prov.name} (${prov.plate})</strong>
               <span style="font-size: 10px; color: #5eead4; text-transform: uppercase;">${prov.region}</span>
             </div>
             <div style="margin: 6px 0; background: rgba(0,0,0,0.3); padding: 6px 8px; border-radius: 8px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
                 <span style="font-size: 10.5px; color: #94a3b8;">${currentIndicatorMeta.name}</span>
                 ${statusBadge}
               </div>
@@ -542,12 +540,11 @@ export const LeafletMainMap: React.FC = () => {
                 ${val} ${currentIndicatorMeta.unit}
               </span>
             </div>
-            ${prov.environmentalFocus ? `<div style="font-size: 10.5px; color: #e2e8f0; background: rgba(20,184,166,0.12); border: 1px solid rgba(20,184,166,0.28); padding: 6px 8px; border-radius: 7px; margin-bottom: 6px; line-height: 1.4;"><strong style="color: #5eead4;">İl Çevresel Odağı:</strong> ${prov.environmentalFocus}</div>` : ''}
-            <div style="font-size: 10.5px; color: #cbd5e1; line-height: 1.45;">
-              <div>• <strong>Veri Kaynağı:</strong> ${prov.dataSource}</div>
-              <div>• <strong>Veri Kalitesi:</strong> ${prov.dataQuality} Güvenilirlik</div>
-              <div>• <strong>Koordinat Düzeyi:</strong> WGS84 İl Merkezi (${prov.lat.toFixed(4)}, ${prov.lng.toFixed(4)})</div>
-              <div style="margin-top: 5px; color: #38bdf8; font-weight: 600;">İlçeleri ve istasyon kapsamını incelemek için dokununuz.</div>
+            ${prov.environmentalFocus ? `<div style="font-size: 10.5px; color: #e2e8f0; background: rgba(20,184,166,0.12); border: 1px solid rgba(20,184,166,0.28); padding: 6px 8px; border-radius: 7px; margin-bottom: 6px; line-height: 1.4;"><strong style="color: #5eead4;">İl Çevresel Odağı (Nitel Profil):</strong> ${prov.environmentalFocus}</div>` : ''}
+            <div style="font-size: 10px; color: #cbd5e1; line-height: 1.45;">
+              <div>• <strong>${t('dataSource')}:</strong> ${prov.dataSource}</div>
+              <div>• <strong>${t('dataQuality')}:</strong> ${prov.dataQuality} • <strong>Periyot:</strong> ${prov.observationPeriod}</div>
+              <div>• <strong>Görselleştirme:</strong> İşaretçi Tabanlı WGS84 İl Merkezi (${prov.lat.toFixed(4)}, ${prov.lng.toFixed(4)}) — Poligon Değildir</div>
             </div>
           </div>
         `;
@@ -556,7 +553,7 @@ export const LeafletMainMap: React.FC = () => {
         markersGroup.addLayer(marker);
       });
 
-      // Render district child pins when a province is active and has districts with coords
+      // Render district child pins when a province is active and has districts with schematic visualization coords
       if (selectedProvince && selectedProvince.districts) {
         selectedProvince.districts.forEach((dist) => {
           if (!dist.lat || !dist.lng) return;
@@ -594,11 +591,11 @@ export const LeafletMainMap: React.FC = () => {
           });
 
           dMarker.bindPopup(`
-            <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 220px; max-width: 270px;">
+            <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 230px; max-width: 280px;">
               <strong style="font-size: 13px; color: #fff;">${dist.name} (${selectedProvince.name})</strong>
               ${dist.researchGroup ? `<div style="margin-top: 3px; font-size: 10px; color: #5eead4; font-weight: 600;">Araştırma Grubu: ${dist.researchGroup}</div>` : ''}
-              <div style="margin: 4px 0; font-size: 10.5px; color: ${dist.hasReliableData ? '#34d399' : '#f59e0b'};">
-                ${dist.hasReliableData ? '● Ulusal İzleme İstasyonu Mevcut' : '○ İlçe Sabit Sensörü Yok (En Yakın Düzey: İl / ERA5 Grid)'}
+              <div style="margin: 4px 0; font-size: 10px; color: #fbbf24; font-weight: 600;">
+                ○ Yaklaşık Görselleştirme Koordinatı (Şematik Ofset — Doğrulanmış Sentroid/Poligon Değildir)
               </div>
               <p style="font-size: 10.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.4;">${dist.notes || ''}</p>
               ${dist.dataLevelNote ? `<p style="font-size: 9.5px; color: #94a3b8; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">${dist.dataLevelNote}</p>` : ''}
@@ -610,7 +607,8 @@ export const LeafletMainMap: React.FC = () => {
       }
 
     } else {
-      // United Kingdom Authorities (All 4 nations when 'GB', or filtered by constituent country)
+      // United Kingdom Representative Local Authority Marker Locations (9 total: 5 ENG, 2 SCT, 1 WLS, 1 NIR)
+      // Full official UK administrative reference lists (9+32+22+11) are in UK_ADMIN_HIERARCHY (International Comparison).
       const ukUnits = selectedCountry === 'GB'
         ? ALL_INTERNATIONAL_ADMIN_UNITS.filter((u) => u.countryCode.startsWith('GB'))
         : ALL_INTERNATIONAL_ADMIN_UNITS.filter((u) => u.countryCode === selectedCountry);
@@ -639,7 +637,7 @@ export const LeafletMainMap: React.FC = () => {
               justify-content: center;
               font-weight: 800;
               font-size: 9px;
-              border: 2px solid rgba(255,255,255,0.9);
+              border: 2px dashed rgba(255,255,255,0.9);
               box-shadow: 0 4px 10px rgba(0,0,0,0.3);
               cursor: pointer;
             ">
@@ -658,19 +656,23 @@ export const LeafletMainMap: React.FC = () => {
         });
 
         const popupContent = `
-          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 210px;">
+          <div style="padding: 6px; font-family: 'Plus Jakarta Sans', sans-serif; min-width: 230px; max-width: 280px;">
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 4px;">
               <strong style="font-size: 14px; color: #fff;">${unit.name}</strong>
               <span style="font-size: 10px; color: #818cf8; text-transform: uppercase;">${unit.countryName}</span>
             </div>
             <div style="margin: 6px 0; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 8px;">
-              <span style="font-size: 10.5px; color: #94a3b8; display: block;">${currentIndicatorMeta.name}</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                <span style="font-size: 10.5px; color: #94a3b8;">${currentIndicatorMeta.name}</span>
+                <span style="background: rgba(245,158,11,0.22); color: #fbbf24; padding: 1.5px 5px; border-radius: 4px; font-size: 9px; font-weight: 700;">${t('mapSyntheticModelBadge')}</span>
+              </div>
               <span style="font-size: 20px; font-weight: 800; color: ${color};">${val} ${currentIndicatorMeta.unit}</span>
             </div>
-            <div style="font-size: 10.5px; color: #cbd5e1; line-height: 1.4;">
-              <div>• <strong>ONS Code:</strong> ${unit.code}</div>
+            <div style="font-size: 10px; color: #cbd5e1; line-height: 1.45;">
+              <div>• <strong>ONS/GSS Code:</strong> ${unit.code}</div>
               <div>• <strong>Bölge:</strong> ${unit.regionName || 'N/A'}</div>
-              <div>• <strong>AURN İstasyonları:</strong> ${unit.monitoringStationsCount || 1} İstasyon Aktif</div>
+              <div>• <strong>Veri Kalitesi:</strong> ${unit.dataQuality} (Canlı AURN akışı değildir)</div>
+              <div>• <strong>Harita Kapsamı:</strong> Temsili BK İşaretçisi (9 temsili nokta; tüm BK yerel otoriteleri çizili değildir)</div>
             </div>
           </div>
         `;
@@ -679,7 +681,7 @@ export const LeafletMainMap: React.FC = () => {
         markersGroup.addLayer(marker);
       });
     }
-  }, [allProvincesList, currentIndicatorMeta, selectedProvinceId, selectedDistrictId, selectedRegion, selectedCountry, getColor, setSelectedProvinceId, setSelectedDistrictId, selectedProvince]);
+  }, [allProvincesList, currentIndicatorMeta, selectedProvinceId, selectedDistrictId, selectedRegion, selectedCountry, getColor, setSelectedProvinceId, setSelectedDistrictId, selectedProvince, t]);
 
   const activeProvinceValue = selectedProvince.indicators[currentIndicatorMeta.id] ?? 0;
   const activeColor = getColor(activeProvinceValue);
@@ -717,10 +719,10 @@ export const LeafletMainMap: React.FC = () => {
                   ? 'bg-teal-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title="Normal Açık Yol Haritası (OpenStreetMap Standard)"
+              title="OpenStreetMap Standard"
             >
               <MapIcon className="w-3.5 h-3.5" />
-              <span>Normal</span>
+              <span>{t('mapTileStreet')}</span>
             </button>
 
             <button
@@ -730,10 +732,10 @@ export const LeafletMainMap: React.FC = () => {
                   ? 'bg-teal-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title="Gerçek Uydu Görüntüsü (Esri World Imagery, 100% Ücretsiz)"
+              title="Esri World Imagery"
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>Uydu</span>
+              <span>{t('mapTileSatellite')}</span>
             </button>
 
             <button
@@ -743,10 +745,10 @@ export const LeafletMainMap: React.FC = () => {
                   ? 'bg-teal-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title="Uydu Görünümü ve İdari Sınır / Şehir Etiketleri"
+              title="Esri Imagery + Boundaries & Places"
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Uydu + Etiketler</span>
+              <span>{t('mapTileSatelliteLabels')}</span>
             </button>
 
             <button
@@ -756,10 +758,10 @@ export const LeafletMainMap: React.FC = () => {
                   ? 'bg-teal-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title="Arazi ve Topografik Yükselti Haritası"
+              title="Esri World Topographic Map"
             >
               <Activity className="w-3.5 h-3.5" />
-              <span>Arazi</span>
+              <span>{t('mapTileTopo')}</span>
             </button>
           </div>
 
@@ -773,10 +775,10 @@ export const LeafletMainMap: React.FC = () => {
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/40'
               }`}
-              title="Mevcut Coğrafi Konumumu Tespit Et ve Haritada Göster"
+              title={t('mapLocateMe')}
             >
               <Navigation className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin text-blue-400' : ''}`} />
-              <span>{isLocating ? 'Konum Alınıyor...' : userLocation ? 'Konumum Aktif' : 'Konumumu Göster'}</span>
+              <span>{isLocating ? t('mapLocating') : userLocation ? t('mapLocationActive') : t('mapLocateMe')}</span>
             </button>
 
             {userLocation && (
@@ -887,7 +889,7 @@ export const LeafletMainMap: React.FC = () => {
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-white/75 dark:bg-[#101B2D]/85 backdrop-blur-xs">
             <RefreshCw className="w-8 h-8 text-teal-600 animate-spin mb-2" />
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Açık Harita Katmanı ve Doğrulanmış İstasyon Noktaları Yükleniyor...
+              Açık Harita Altlığı ve İşaretçi Katmanları Yükleniyor...
             </span>
           </div>
         )}
@@ -935,9 +937,12 @@ export const LeafletMainMap: React.FC = () => {
 
             {/* Active Indicator Metric Card */}
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                {currentIndicatorMeta.shortName} Seviyesi ({currentIndicatorMeta.category.toUpperCase()})
-              </span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  {currentIndicatorMeta.shortName} ({currentIndicatorMeta.category.toUpperCase()})
+                </span>
+                <DemoBadge variant="compact" />
+              </div>
               <div className="flex items-baseline gap-1.5 mt-0.5">
                 <span className="text-2xl font-black text-slate-900 dark:text-white" style={{ color: activeColor }}>
                   {activeProvinceValue}
@@ -1027,10 +1032,10 @@ export const LeafletMainMap: React.FC = () => {
             )}
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[10.5px] text-slate-500 dark:text-slate-400 space-y-1">
-              <div>• <strong>Kaynak:</strong> {selectedProvince.dataSource}</div>
-              <div>• <strong>Güvenilirlik:</strong> {selectedProvince.dataQuality} • <strong>Periyot:</strong> {selectedProvince.observationPeriod}</div>
+              <div>• <strong>{t('dataSource')}:</strong> {selectedProvince.dataSource}</div>
+              <div>• <strong>{t('dataQuality')}:</strong> <span className="font-semibold text-amber-700 dark:text-amber-300">{selectedProvince.dataQuality}</span> • <strong>Periyot:</strong> {selectedProvince.observationPeriod}</div>
               <div className="text-[10px] text-slate-400 dark:text-slate-500 leading-snug pt-0.5">
-                {selectedProvince.coordinateNote || 'WGS84 koordinatları yalnızca il merkezi referans noktasını temsil eder; ilçe düzeyinde doğrulanmamış sentetik hastalık verisi üretilmez.'}
+                {selectedProvince.coordinateNote || t('mapApproxDistrictCoordNote')}
               </div>
             </div>
           </div>
@@ -1040,7 +1045,7 @@ export const LeafletMainMap: React.FC = () => {
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                 <div>
                   <span className="text-[10px] font-mono text-indigo-500 font-bold uppercase">
-                    UK Local Authority
+                    UK Representative Marker (9 Points)
                   </span>
                   <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Building className="w-4 h-4 text-indigo-500" />
@@ -1053,9 +1058,12 @@ export const LeafletMainMap: React.FC = () => {
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                  {currentIndicatorMeta.shortName} Seviyesi
-                </span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    {currentIndicatorMeta.shortName}
+                  </span>
+                  <DemoBadge variant="compact" />
+                </div>
                 <div className="flex items-baseline gap-1.5 mt-0.5">
                   <span className="text-2xl font-black text-slate-900 dark:text-white">
                     {selectedUnit.indicators[currentIndicatorMeta.id] ?? 'N/A'}
@@ -1067,9 +1075,13 @@ export const LeafletMainMap: React.FC = () => {
               </div>
 
               <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-                <div>• <strong>Bölge:</strong> {selectedUnit.regionName}</div>
-                <div>• <strong>AURN İstasyonu:</strong> {selectedUnit.monitoringStationsCount || 1} İstasyon Aktif</div>
+                <div>• <strong>Bölge:</strong> {selectedUnit.regionName} ({selectedUnit.countryName})</div>
+                <div>• <strong>{t('dataQuality')}:</strong> <span className="font-semibold text-amber-700 dark:text-amber-300">{selectedUnit.dataQuality}</span></div>
                 <div>• <strong>Nüfus:</strong> {selectedUnit.population.toLocaleString('tr-TR')}</div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/60 text-[10px] text-indigo-900 dark:text-indigo-200 leading-relaxed">
+                {t('mapUkRepresentativeNote')}
               </div>
             </div>
           )
@@ -1114,15 +1126,18 @@ export const LeafletMainMap: React.FC = () => {
             </div>
           </div>
 
-          {/* Station Visual Symbol Guide */}
+          {/* Marker-based Visualization & Synthetic Provenance Guide */}
           <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 space-y-1 text-[9.5px] text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full border-2 border-emerald-500 bg-emerald-100 shrink-0"></span>
-              <span>İn-situ Doğrulanmış İstasyon</span>
+              <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-amber-500 shrink-0"></span>
+              <span>{t('mapSyntheticModelBadge')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full border-2 border-dashed border-amber-500 shrink-0"></span>
-              <span>Model / Grid Reanalizi (ERA5)</span>
+              <span className="w-2.5 h-2.5 rounded-full border border-slate-400 bg-slate-200 dark:bg-slate-700 shrink-0"></span>
+              <span>İlçe Şematik Noktası (Yaklaşık Koordinat)</span>
+            </div>
+            <div className="text-[9px] text-slate-400 dark:text-slate-500 leading-snug pt-0.5">
+              {t('mapMarkerBasedNote')}
             </div>
             {userLocation && (
               <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-medium">

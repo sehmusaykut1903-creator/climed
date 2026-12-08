@@ -80,7 +80,7 @@ export const ALL_COUNTRY_PROFILES: CountryProfile[] = [
   UK_COUNTRY_PROFILES['GB-NIR']
 ];
 
-// Transform Turkish provinces into UniversalAdminUnit format
+// Transform Turkish provinces into UniversalAdminUnit format (marker-based synthetic demo indicators)
 export const TURKEY_ADMIN_UNITS: UniversalAdminUnit[] = allProvinces.map((p) => ({
   id: `TR-${p.plate}`,
   countryCode: 'TR',
@@ -94,22 +94,23 @@ export const TURKEY_ADMIN_UNITS: UniversalAdminUnit[] = allProvinces.map((p) => 
   lat: p.lat,
   lng: p.lng,
   population: p.population,
-  hasReliableData: true,
+  hasReliableData: false,
   dataQuality: p.dataQuality,
-  notes: `81 İl Mülki İdari Birimi: ${p.region} Bölgesi`,
+  notes: `81 İl Referans Noktası (${p.region}) — Sayısal il göstergeleri sentetik/demo modelidir; sınır poligonu içermez.`,
   monitoringStationsCount: p.districts.filter((d) => d.hasReliableData).length,
   indicators: p.indicators,
   metadata: {
-    boundarySource: 'TÜİK / HGM İdari Mülki Sınır Veri Tabanı',
-    boundaryVersion: 'v2024.2',
+    boundarySource: 'CLIMED İşaretçi Tabanlı Gösterim (TÜİK / HGM İl Referans Listesi — Poligon İçermez)',
+    boundaryVersion: 'İl Merkezi Nokta Koordinatları (WGS84)',
     validityDate: '2024-2026',
     crs: 'EPSG:4326',
-    license: 'TÜİK Açık Veri',
+    license: 'TÜİK Açık Veri (Referans Kodları)',
     officialSourceUrl: 'https://tuik.gov.tr'
   }
 }));
 
-// Complete collection of all international administrative units (Level 1 + Level 2)
+// Map marker collection: 81 Turkey provincial marker units + 9 representative UK local-authority marker points.
+// NOTE: Full UK administrative reference lists (9 + 32 + 22 + 11 units) are maintained separately in UK_ADMIN_HIERARCHY.
 export const ALL_INTERNATIONAL_ADMIN_UNITS: UniversalAdminUnit[] = [
   ...TURKEY_ADMIN_UNITS,
   ...UK_LOCAL_AUTHORITIES

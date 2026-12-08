@@ -59,7 +59,7 @@ export interface ProvinceData {
   population: number;
   dataSource: string;
   observationPeriod: string;
-  dataQuality: 'Yüksek' | 'Orta' | 'Sınırlı' | 'Modelleme';
+  dataQuality: 'Yüksek' | 'Orta' | 'Sınırlı' | 'Modelleme' | 'Sentetik / Demo';
   lastUpdated: string;
   environmentalFocus?: string;
   coordinateNote?: string;

@@ -14,10 +14,10 @@ import { AnalysisHubPage } from './components/pages/AnalysisHubPage';
 import { HealthProfilePage } from './components/pages/HealthProfilePage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { KnowledgeRecordModal } from './components/common/KnowledgeRecordModal';
-import { GraduationCap } from 'lucide-react';
+import { ClimedLogo } from './components/common/ClimedLogo';
 
 const MainLayout: React.FC = () => {
-  const { activeTab } = useApp();
+  const { activeTab, setActiveTab } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -68,16 +68,21 @@ const MainLayout: React.FC = () => {
       </div>
 
       {/* Global Academic Footer */}
-      <footer className="hidden lg:block border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-[#101B2D]/70 py-3.5 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="hidden lg:block border-t border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#101B2D]/85 py-3.5 text-xs text-slate-600 dark:text-slate-300">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-teal-600 flex-shrink-0" />
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            aria-label="CLIMED – Climate, Environment, Medicine & Individualized Health"
+            className="flex items-center gap-3 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <ClimedLogo size="sm" showText={false} />
             <span>
-              <strong>CLIMED</strong> — Climate, Environment, Medicine & Individualized Health
+              <strong className="text-slate-900 dark:text-white">CLIMED</strong> — Climate, Environment, Medicine &amp; Individualized Health
             </span>
-          </div>
+          </button>
           <div className="text-center sm:text-right text-[11px]">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">
               Proje Danışmanı: Prof. Dr. Vugar Ali TÜRKSOY
             </span>{' '}
             • Araştırma Ekibi: Şehmus AYKUT, Fatma Nur AYKUT

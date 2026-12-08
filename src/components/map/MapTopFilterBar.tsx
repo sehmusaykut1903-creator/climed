@@ -82,7 +82,7 @@ export const MapTopFilterBar: React.FC = () => {
         <div className="space-y-1">
           <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
             <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-            <span>{t('filterProvince')} (81 İl)</span>
+            <span>{t('filterProvince')} ({t('mapProvincesCount')})</span>
           </label>
           <select
             value={selectedProvinceId}
@@ -119,7 +119,7 @@ export const MapTopFilterBar: React.FC = () => {
             <option value="">{t('allDistricts')}</option>
             {availableDistricts.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name} {d.hasReliableData ? '✓' : '(Sensör Yok)'}
+                {d.name} {d.hasReliableData ? '✓' : t('mapNoSensor')}
               </option>
             ))}
           </select>
@@ -146,7 +146,7 @@ export const MapTopFilterBar: React.FC = () => {
         <div className="space-y-1">
           <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 uppercase tracking-wider">
             <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-            <span>Harita Katmanı</span>
+            <span>{t('mapLayerLabel')}</span>
           </label>
           <select
             value={selectedIndicatorId}

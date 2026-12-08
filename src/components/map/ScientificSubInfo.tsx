@@ -56,13 +56,13 @@ export const ScientificSubInfo: React.FC = () => {
         <DemoBadge variant="compact" />
       </div>
 
-      {/* Selected Province Individualized Environmental Health Focus */}
+      {/* Selected Province Individualized Environmental Health Focus (Qualitative Research Profile) */}
       {selectedProvince.environmentalFocus && (
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              {selectedProvince.name} ({selectedProvince.plate}) — İle Özgü Çevresel Sağlık Odağı
+              {selectedProvince.name} ({selectedProvince.plate}) — İle Özgü Çevresel Sağlık Odağı (Nitel Araştırma Profili)
             </span>
             <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
               WGS84 İl Merkezi: {selectedProvince.lat.toFixed(4)}°K, {selectedProvince.lng.toFixed(4)}°D • {selectedProvince.districts.length} İlçe
@@ -72,7 +72,7 @@ export const ScientificSubInfo: React.FC = () => {
             {selectedProvince.environmentalFocus}
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            <strong>Veri Çözünürlüğü & Coğrafi Bütünlük:</strong> {selectedProvince.coordinateNote || 'Koordinatlar yalnızca il merkezi referans noktasıdır; ilçe bazında doğrulanmamış hastalık verisi üretilmez.'}
+            <strong>Veri Çözünürlüğü &amp; Kaynak Şeffaflığı:</strong> {selectedProvince.coordinateNote || 'WGS84 koordinatları yalnızca işaretçi tabanlı il merkezi referans noktasıdır; sınır poligonu içermez.'} İl bazındaki sayısal gösterge değerleri <strong>{selectedProvince.dataQuality}</strong> modelidir; resmî 2025–2026 ulusal kıyaslama verileri Uluslararası Karşılaştırma modülünde ayrı sunulmaktadır.
           </p>
         </div>
       )}

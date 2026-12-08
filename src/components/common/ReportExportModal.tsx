@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { scientificArticles } from '../../data/scientificEvidence';
+import { ClimedLogo } from './ClimedLogo';
 import {
   Download,
   FileText,
@@ -25,7 +26,7 @@ interface ReportExportModalProps {
   };
 }
 
-type ExportFormat = 'pdf' | 'docx' | 'csv' | 'apa7' | 'bibtex';
+type ExportFormat = 'html_print' | 'word_doc' | 'csv' | 'apa7' | 'bibtex';
 
 const escapeHtml = (value: string | number): string => {
   return String(value)
@@ -63,10 +64,11 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
     selectedDistrictId,
     currentIndicatorMeta,
     selectedTimeRange,
-    selectedCountry
+    selectedCountry,
+    t
   } = useApp();
 
-  const [exportFormat, setExportFormat] = useState<ExportFormat>('pdf');
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('html_print');
   const [includeDemoWarning, setIncludeDemoWarning] = useState<boolean>(true);
   const [includeMethodology, setIncludeMethodology] = useState<boolean>(true);
   const [includeBibliography, setIncludeBibliography] = useState<boolean>(true);
@@ -104,7 +106,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
           ['Research Team', 'Şehmus AYKUT, Fatma Nur AYKUT'],
           ['Export Date', `${dateStr} ${timeStr}`],
           ...(includeDemoWarning
-            ? [['Demonstration Warning', 'PROTOTYPE DEMONSTRATION DATA ONLY - NOT FOR CLINICAL DIAGNOSIS']]
+            ? [['Data Provenance Notice', 'SYNTHETIC / DEMO MODEL VALUE — NOT AN OFFICIAL STATION MEASUREMENT OR CLINICAL DIAGNOSIS']]
             : []),
           [],
           ['Field', 'Value'],
@@ -113,12 +115,12 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
           ['Plate/Code', selectedProvince.plate],
           ['District/Area', selectedDistrictName],
           ['Time Range', selectedTimeRange],
-          ['Dataset', reportContext?.datasetName || selectedProvince.dataSource],
-          ['Geographic Level', reportContext?.geoLevel || 'province'],
-          ['Year', reportContext?.year || selectedProvince.observationPeriod || '2023 - 2026'],
+          ['Dataset / Model', reportContext?.datasetName || selectedProvince.dataSource],
+          ['Geographic Level', reportContext?.geoLevel || 'province (marker-based reference point, no polygon)'],
+          ['Observation Period', reportContext?.year || selectedProvince.observationPeriod],
           ['Indicator ID', currentIndicatorMeta.id],
           ['Indicator Name', currentIndicatorMeta.name],
-          ['Observed Value', indicatorValue],
+          ['Modelled Demo Value', indicatorValue],
           ['Unit', currentIndicatorMeta.unit],
           ['Category', currentIndicatorMeta.category],
           ['WHO Reference Threshold', currentIndicatorMeta.whoStandard || 'N/A'],
@@ -162,7 +164,10 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
           `CLIMED_Bibliography_APA7_${dateStr}.txt`
         );
       } else {
-        const isWord = exportFormat === 'docx';
+        const isWord = exportFormat === 'word_doc';
+        const formatDescriptor = isWord
+          ? 'Word-Compatible .doc (HTML-based document — not native OOXML .docx)'
+          : 'Printable HTML Document (use browser Print / Save as PDF)';
         const htmlDoc = `<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -187,7 +192,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
 <body>
   <h1>${escapeHtml(reportTitle)}</h1>
   <div class="subtitle">
-    CLIMED – Climate, Environment, Medicine &amp; Individualized Health | Academic Research &amp; Spatial Epidemiology Export
+    CLIMED – Climate, Environment, Medicine &amp; Individualized Health | ${escapeHtml(formatDescriptor)}
   </div>
 
   <table class="meta-table">
@@ -195,33 +200,34 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
     <tr><th>Research Team</th><td>Şehmus AYKUT, Fatma Nur AYKUT</td></tr>
     <tr><th>Academic Presentation</th><td>International British Congress on Interdisciplinary Scientific Research</td></tr>
     <tr><th>Generated On</th><td>${escapeHtml(`${dateStr} ${timeStr}`)}</td></tr>
+    <tr><th>Export File Format</th><td>${escapeHtml(formatDescriptor)}</td></tr>
     <tr><th>Geographical Scope</th><td>${escapeHtml(`${countryLabel} — ${selectedProvince.name} (${selectedProvince.plate}) / ${selectedDistrictName}`)}</td></tr>
     <tr><th>Primary Indicator</th><td>${escapeHtml(`${currentIndicatorMeta.name} [${currentIndicatorMeta.shortName}]`)}</td></tr>
-    <tr><th>Observed Value</th><td><strong>${escapeHtml(`${indicatorValue} ${currentIndicatorMeta.unit}`)}</strong></td></tr>
+    <tr><th>Modelled Demo Value</th><td><strong>${escapeHtml(`${indicatorValue} ${currentIndicatorMeta.unit}`)}</strong> (DEMO / SYNTHETIC MODEL)</td></tr>
     <tr><th>WHO Standard / Reference</th><td>${escapeHtml(currentIndicatorMeta.whoStandard || 'Belirtilmedi')}</td></tr>
-    <tr><th>Data Source &amp; Quality</th><td>${escapeHtml(`${selectedProvince.dataSource} (${selectedProvince.dataQuality} Güvenilirlik)`)}</td></tr>
-    <tr><th>Observation Period</th><td>${escapeHtml(reportContext?.year || selectedProvince.observationPeriod || '2023 - 2026')}</td></tr>
+    <tr><th>Data Source &amp; Quality</th><td>${escapeHtml(`${selectedProvince.dataSource} (${selectedProvince.dataQuality})`)}</td></tr>
+    <tr><th>Observation Period</th><td>${escapeHtml(reportContext?.year || selectedProvince.observationPeriod)}</td></tr>
     ${reportContext?.statsSummary ? `<tr><th>Statistical Summary</th><td>${escapeHtml(reportContext.statsSummary)}</td></tr>` : ''}
   </table>
 
   ${
     includeDemoWarning
       ? `<div class="notice">
-    <strong>ACADEMIC DEMONSTRATION &amp; CLINICAL DISCLAIMER:</strong>
-    This report is generated for academic research, spatial epidemiology modeling, and public health policy analysis.
-    It is NOT a clinically validated individual diagnostic tool or treatment directive. Population-level ecological indicators
-    must not be used to infer individual clinical causality without medical examination.
+    <strong>SYNTHETIC / DEMO DATA &amp; CLINICAL DISCLAIMER:</strong>
+    Province-level indicator figures in this export are generated by CLIMED's parametric demonstration model and are NOT official
+    station measurements from UHKİA, MGM, DSİ, TÜİK, or DEFRA AURN. Official 2025–2026 national benchmarks are reported separately
+    with their source institutions and reference dates. This document is NOT a clinical diagnostic tool or treatment directive.
   </div>`
       : ''
   }
 
   ${
     includeMethodology
-      ? `<h2>Methodological &amp; Spatial Epidemiology Notes</h2>
+      ? `<h2>Methodological &amp; Geographic Transparency Notes</h2>
   <p class="section-text">
-    1. <strong>Spatial Aggregation:</strong> Ground monitoring stations (MoEUCC UHKİA, DEFRA AURN) integrated with reanalysis grids (Copernicus ERA5-Land).<br />
-    2. <strong>Missing Sensor Transparency:</strong> Districts without dedicated in-situ sensors are flagged explicitly and rely on provincial background / grid reanalysis rather than unverified synthetic fabrication.<br />
-    3. <strong>Ecological Fallacy &amp; MAUP Guardrail:</strong> Statistical associations are evaluated with spatial autocorrelation (Moran's I) and distributed lag non-linear models (DLNM) to prevent ecological fallacy.
+    1. <strong>Data Provenance Separation:</strong> Province-level indicators shown in the prototype map/chart are synthetic demonstration values. Official 2025–2026 national benchmarks (MGM 2025, UK Met Office 2025, TÜİK 2025, DWI/DAERA/DWQR 2025, OHID 2026) are maintained separately.<br />
+    2. <strong>Marker-Based Geographic Representation:</strong> Map markers represent WGS84 provincial center points and schematic offset visualization coordinates for districts — NOT verified district centroids or administrative boundary polygons. For the UK, 9 representative local-authority markers are plotted on the map while full reference lists (9+32+22+11 units) are documented in the International Comparison module.<br />
+    3. <strong>Ecological Fallacy &amp; MAUP Guardrail:</strong> Aggregate regional indicators cannot be extrapolated to individual clinical causality.
   </p>`
       : ''
   }
@@ -259,29 +265,29 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
     }, 450);
   };
 
-  const formatOptions: { id: ExportFormat; label: string; sub: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'pdf', label: 'Yazdır / PDF', sub: 'HTML Rapor', icon: FileText },
-    { id: 'docx', label: 'Word (.doc)', sub: 'Düzenlenebilir', icon: FileText },
-    { id: 'csv', label: 'CSV Tablo', sub: 'UTF-8 Excel', icon: FileSpreadsheet },
-    { id: 'apa7', label: 'APA 7', sub: 'Kaynakça', icon: BookOpen },
-    { id: 'bibtex', label: 'BibTeX', sub: '.bib Dosya', icon: GraduationCap }
+  const formatOptions: { id: ExportFormat; label: string; sub: string; extLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'html_print', label: t('exportHtmlLabel'), sub: t('exportHtmlSub'), extLabel: 'HTML (.html)', icon: FileText },
+    { id: 'word_doc', label: t('exportWordLabel'), sub: t('exportWordSub'), extLabel: 'Word (.doc)', icon: FileText },
+    { id: 'csv', label: t('exportCsvLabel'), sub: t('exportCsvSub'), extLabel: 'CSV (.csv)', icon: FileSpreadsheet },
+    { id: 'apa7', label: t('exportApaLabel'), sub: t('exportApaSub'), extLabel: 'APA 7 (.txt)', icon: BookOpen },
+    { id: 'bibtex', label: t('exportBibtexLabel'), sub: t('exportBibtexSub'), extLabel: 'BibTeX (.bib)', icon: GraduationCap }
   ];
+
+  const activeFormatOption = formatOptions.find((f) => f.id === exportFormat) || formatOptions[0];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
       <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#17263D] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 p-5 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400">
-              <Download className="w-5 h-5" />
-            </div>
+          <div className="flex items-center gap-3">
+            <ClimedLogo size="sm" showText={false} />
             <div>
               <h3 className="text-base font-black text-slate-900 dark:text-white">
-                Bilimsel Analiz &amp; Araştırma Raporu İndir
+                {t('exportModalTitle')}
               </h3>
               <span className="text-[11px] text-slate-400">
-                CLIMED Çok Disiplinli Epidemiyolojik Çıktı Motoru
+                {t('exportModalSubtitle')}
               </span>
             </div>
           </div>
@@ -321,7 +327,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
         {/* Format Selector */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-            Dışa Aktarma Formatı:
+            {t('exportFormatLabel')}
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
             {formatOptions.map((fmt) => {
@@ -384,16 +390,16 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
             className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-md"
           >
             {isExporting ? (
-              <span>Rapor Hazırlanıyor ve İndiriliyor...</span>
+              <span>{t('exportButtonWorking')}</span>
             ) : exportSuccess ? (
               <>
                 <Check className="w-4 h-4" />
-                <span>Rapor Başarıyla İndirildi</span>
+                <span>{t('exportButtonSuccess')}</span>
               </>
             ) : (
               <>
                 <Download className="w-4 h-4" />
-                <span>{exportFormat.toUpperCase()} Çıktısını Şimdi Üret ve İndir</span>
+                <span>{activeFormatOption.extLabel} — {t('exportButtonAction')}</span>
               </>
             )}
           </button>

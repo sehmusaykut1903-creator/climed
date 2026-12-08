@@ -16,7 +16,7 @@ import {
 import {
   TrendingUp,
   BarChart3,
-  CheckCircle2,
+  AlertTriangle,
   BookOpen,
   ArrowUpRight
 } from 'lucide-react';
@@ -104,7 +104,7 @@ export const SingleDynamicChart: React.FC = () => {
             <DemoBadge variant="compact" />
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Kaynak: <strong>{currentIndicatorMeta.source}</strong> • Çözünürlük: {currentIndicatorMeta.resolution}
+            {t('dataSource')}: <strong>{selectedProvince.dataSource}</strong> • Referans Kılavuz: {currentIndicatorMeta.source}
           </p>
         </div>
 
@@ -152,8 +152,8 @@ export const SingleDynamicChart: React.FC = () => {
                   color: '#fff',
                   fontSize: '12px'
                 }}
-                formatter={(val: any) => [`${val} ${currentIndicatorMeta.unit}`, currentIndicatorMeta.shortName]}
-                labelFormatter={(label) => `${label} Ayı - ${selectedProvince.name}`}
+                formatter={(val: any) => [`${val} ${currentIndicatorMeta.unit} (${t('demoBadgeShort')})`, currentIndicatorMeta.shortName]}
+                labelFormatter={(label) => `${label} - ${selectedProvince.name}`}
               />
               <Line
                 type="monotone"
@@ -177,7 +177,7 @@ export const SingleDynamicChart: React.FC = () => {
                   color: '#fff',
                   fontSize: '12px'
                 }}
-                formatter={(val: any) => [`${val} ${currentIndicatorMeta.unit}`, currentIndicatorMeta.shortName]}
+                formatter={(val: any) => [`${val} ${currentIndicatorMeta.unit} (${t('demoBadgeShort')})`, currentIndicatorMeta.shortName]}
                 labelFormatter={(label) => `${label} İli`}
               />
               <Bar
@@ -216,10 +216,10 @@ export const SingleDynamicChart: React.FC = () => {
           </strong>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-          <span className="text-[10px] text-slate-400 block font-semibold">{t('dataQuality')}</span>
-          <strong className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {selectedProvince.dataQuality}
+        <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50">
+          <span className="text-[10px] text-amber-700 dark:text-amber-300 block font-semibold">{t('dataQuality')}</span>
+          <strong className="text-amber-800 dark:text-amber-200 flex items-center gap-1">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {selectedProvince.dataQuality}
           </strong>
         </div>
 

@@ -51,6 +51,19 @@ assert(
   'Zero districts carry fabricated copied province indicatorValues'
 );
 
+const mislabeledHighQualityProvinces = allProvinces.filter((p) => p.dataQuality === 'Yüksek');
+assert(
+  mislabeledHighQualityProvinces.length === 0,
+  'Zero synthetic Turkey provinces are assigned "Yüksek" dataQuality'
+);
+const mislabeledOfficialSources = allProvinces.filter(
+  (p) => !p.dataSource.toLowerCase().includes('sentetik') && !p.dataSource.toLowerCase().includes('demo')
+);
+assert(
+  mislabeledOfficialSources.length === 0,
+  'All 81 Turkey provinces explicitly label dataSource as synthetic/demo model'
+);
+
 console.log('\n=== TEST 2: YOZGAT REFERENCE CASE STUDY ===');
 const yozgat = allProvinces.find((p) => p.id === 66);
 assert(yozgat?.districts.length === 14, `Yozgat has 14 districts (got ${yozgat?.districts.length})`);
@@ -68,7 +81,14 @@ assert(
   UK_NORTHERN_IRELAND_DISTRICTS.length === 11,
   `Northern Ireland has 11 LGDs (got ${UK_NORTHERN_IRELAND_DISTRICTS.length})`
 );
-assert(UK_LOCAL_AUTHORITIES.length >= 9, `UK representative local authorities intact (${UK_LOCAL_AUTHORITIES.length})`);
+assert(
+  UK_LOCAL_AUTHORITIES.length === 9,
+  `UK map has exactly 9 representative local-authority markers (got ${UK_LOCAL_AUTHORITIES.length}; separate from 9+32+22+11 reference lists)`
+);
+assert(
+  UK_LOCAL_AUTHORITIES.every((u) => u.dataQuality === 'Sentetik / Demo'),
+  'All 9 representative UK map markers are honestly labeled "Sentetik / Demo"'
+);
 assert(
   TR_UK_2025_2026_BENCHMARKS.who2021AqgTable.length === 6,
   'WHO 2021 AQG table contains all 6 core pollutants with averaging periods'

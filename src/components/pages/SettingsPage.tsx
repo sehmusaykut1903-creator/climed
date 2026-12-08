@@ -29,7 +29,8 @@ export const SettingsPage: React.FC = () => {
     toggleTheme,
     role,
     setRole,
-    resetSyntheticData
+    resetSyntheticData,
+    t
   } = useApp();
 
   const [confirmReset, setConfirmReset] = useState(false);
@@ -76,23 +77,23 @@ export const SettingsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <Settings className="w-6 h-6 text-teal-600" />
-            Sistem Ayarları ve Proje Kimliği
+            {t('settingsTitle')}
           </h1>
           <DemoBadge variant="compact" />
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Platform dili, görsel tema, kullanıcı rol yetkileri ve akademik proje künyesi.
+          {t('settingsSubtitle')}
         </p>
       </div>
 
       {/* Academic Identity & Supervisor Card */}
       <div className="bg-white dark:bg-[#17263D] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <ClimedLogo size="md" />
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-3 min-w-0">
+            <ClimedLogo size="lg" />
           </div>
-          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60">
-            PROJE KÜNYESİ
+          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-cyan-300 border border-teal-200 dark:border-cyan-800/60">
+            {t('settingsIdentityBadge')}
           </span>
         </div>
 
@@ -128,7 +129,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <span className="text-slate-400 block text-[10.5px]">Coğrafi Kapsam:</span>
               <strong className="text-slate-800 dark:text-slate-200">
-                Türkiye 81 İl ve Güvenilir Sensör Verisi Bulunan İlçeler
+                Türkiye (81 İl + Şematik İlçe Noktaları) &amp; Birleşik Krallık (9 Temsili Harita Noktası + 9+32+22+11 İdari Referans)
               </strong>
             </div>
             <div>
@@ -147,10 +148,10 @@ export const SettingsPage: React.FC = () => {
           <div>
             <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
               <Shield className="w-5 h-5 text-teal-600" />
-              Kullanıcı Rolü ve Yetkilendirme Düzeyi
+              {t('settingsRoleTitle')}
             </h3>
             <p className="text-xs text-slate-400">
-              Uygulamanın farklı paydaş perspektiflerini test etmek için rol değiştirin.
+              {t('settingsRoleDesc')}
             </p>
           </div>
         </div>
@@ -189,7 +190,7 @@ export const SettingsPage: React.FC = () => {
         <div className="bg-white dark:bg-[#17263D] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
             <Globe className="w-4 h-4 text-teal-600" />
-            <span>Platform Dili (Language)</span>
+            <span>{t('settingsLangTitle')}</span>
           </div>
 
           <div className="space-y-1.5">
@@ -214,19 +215,19 @@ export const SettingsPage: React.FC = () => {
         <div className="bg-white dark:bg-[#17263D] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
           <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white pb-2 border-b border-slate-100 dark:border-slate-800">
             <Moon className="w-4 h-4 text-teal-600" />
-            <span>Görsel Tema ve Gösterim Ön Belleği</span>
+            <span>{t('settingsThemeCacheTitle')}</span>
           </div>
 
           <div className="space-y-3">
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
               <span className="font-semibold block text-xs text-slate-800 dark:text-slate-200">
-                Görsel Tema Tercihi
+                {t('themeTitle')}
               </span>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'light', label: 'Açık Tema', icon: Sun },
-                  { id: 'dark', label: 'Koyu Tema', icon: Moon },
-                  { id: 'system', label: 'Sistem Varsayılanı', icon: Cpu }
+                  { id: 'light', label: t('themeLight'), icon: Sun },
+                  { id: 'dark', label: t('themeDark'), icon: Moon },
+                  { id: 'system', label: t('themeSystem'), icon: Cpu }
                 ].map((th) => {
                   const Icon = th.icon;
                   const isSelected = theme === th.id;
@@ -251,15 +252,15 @@ export const SettingsPage: React.FC = () => {
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="font-semibold block text-slate-800 dark:text-slate-200">Prototip Verilerini Sıfırla</span>
-                  <span className="text-[10.5px] text-slate-400">Kayıtlı gösterim profilini ve ilaçları temizle</span>
+                  <span className="font-semibold block text-slate-800 dark:text-slate-200">{t('settingsResetTitle')}</span>
+                  <span className="text-[10.5px] text-slate-400">{t('settingsResetDesc')}</span>
                 </div>
                 {!confirmReset ? (
                   <button
                     onClick={() => setConfirmReset(true)}
                     className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-bold hover:bg-rose-100 transition"
                   >
-                    Sıfırla
+                    {t('resetData')}
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5">
@@ -267,18 +268,18 @@ export const SettingsPage: React.FC = () => {
                       onClick={() => {
                         resetSyntheticData();
                         setConfirmReset(false);
-                        setResetNotice('Yerel gösterim profili başarıyla varsayılan haline sıfırlandı.');
+                        setResetNotice(t('settingsResetSuccess'));
                         setTimeout(() => setResetNotice(null), 3500);
                       }}
                       className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition"
                     >
-                      Evet, Sıfırla
+                      {t('settingsResetConfirm')}
                     </button>
                     <button
                       onClick={() => setConfirmReset(false)}
                       className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition"
                     >
-                      İptal
+                      {t('cancel')}
                     </button>
                   </div>
                 )}

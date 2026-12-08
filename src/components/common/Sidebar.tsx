@@ -1,5 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
+import { ClimedLogo } from './ClimedLogo';
 import {
   LayoutDashboard,
   Map,
@@ -27,9 +28,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { activeTab, setActiveTab, t } = useApp();
 
   const navItems = [
-    { id: 'overview', label: t('navOverview'), icon: LayoutDashboard, badge: 'Özet' },
-    { id: 'map', label: t('navMap'), icon: Map, badge: 'TR & UK' },
-    { id: 'analysis', label: t('navAnalysis'), icon: BarChart2, badge: 'Kıyaslama' },
+    { id: 'overview', label: t('navOverview'), icon: LayoutDashboard, badge: t('sidebarBadgeOverview') },
+    { id: 'map', label: t('navMap'), icon: Map, badge: t('sidebarBadgeMap') },
+    { id: 'analysis', label: t('navAnalysis'), icon: BarChart2, badge: t('sidebarBadgeAnalysis') },
     { id: 'profile', label: t('navProfile'), icon: UserCheck, badge: null },
     { id: 'settings', label: t('navSettings'), icon: Settings, badge: null },
   ];
@@ -58,14 +59,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation Section */}
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5">
           {/* Mobile Drawer Header */}
-          <div className="flex lg:hidden items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800 px-1">
-            <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white">
-              CLIMED Menü
-            </span>
+          <div className="flex lg:hidden items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800 px-1">
             <button
+              type="button"
+              onClick={() => handleSelectTab('overview')}
+              aria-label="CLIMED – Climate, Environment, Medicine & Individualized Health"
+              className="flex items-center min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+            >
+              <ClimedLogo size="sm" showSubtitle={false} />
+            </button>
+            <button
+              type="button"
               onClick={onCloseMobile}
-              className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-              aria-label="Menüyü kapat"
+              className="px-2 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 flex-shrink-0"
+              aria-label={t('sidebarCloseMenu')}
             >
               ✕
             </button>
@@ -133,24 +140,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Academic Project Identity & Supervisor Badge Footer */}
         {(!collapsed || isMobileOpen) ? (
           <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-slate-50 to-teal-50/40 dark:from-[#17263D] dark:to-teal-950/20 border border-slate-200/80 dark:border-slate-800/80 text-[11px]">
-            <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-300 font-bold mb-1">
-              <GraduationCap className="w-3.5 h-3.5 flex-shrink-0 text-teal-600 dark:text-teal-400" />
-              <span>Akademik Proje</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleSelectTab('overview')}
+              aria-label="CLIMED – Climate, Environment, Medicine & Individualized Health"
+              className="w-full flex items-center gap-2.5 text-left mb-2 pb-2 border-b border-slate-200/60 dark:border-slate-700/60 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+            >
+              <ClimedLogo size="sm" showText={false} />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1 text-teal-800 dark:text-cyan-300 font-bold leading-tight">
+                  <GraduationCap className="w-3.5 h-3.5 flex-shrink-0 text-teal-600 dark:text-emerald-400" />
+                  <span className="truncate">{t('sidebarAcademicProject')}</span>
+                </div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                  CLIMED • TR &amp; UK
+                </span>
+              </div>
+            </button>
             <p className="font-semibold text-slate-800 dark:text-slate-200 line-clamp-1">
               Prof. Dr. Vugar Ali TÜRKSOY
             </p>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Ş. Aykut, F. N. Aykut
+              Şehmus AYKUT, Fatma Nur AYKUT
             </p>
             <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[10px] text-slate-400">
               <span>Prototip v2.0</span>
-              <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">TR-81</span>
+              <span className="font-mono text-teal-600 dark:text-cyan-400 font-bold">TR • UK</span>
             </div>
           </div>
         ) : (
-          <div className="p-3 text-center border-t border-slate-100 dark:border-slate-800" title="Danışman: Prof. Dr. Vugar Ali TÜRKSOY">
-            <GraduationCap className="w-5 h-5 mx-auto text-teal-600 dark:text-teal-400" />
+          <div className="p-3 flex justify-center border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => handleSelectTab('overview')}
+              title="CLIMED • Danışman: Prof. Dr. Vugar Ali TÜRKSOY"
+              aria-label="CLIMED – Climate, Environment, Medicine & Individualized Health"
+              className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/60"
+            >
+              <ClimedLogo size="sm" showText={false} />
+            </button>
           </div>
         )}
       </aside>

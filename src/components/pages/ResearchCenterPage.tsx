@@ -317,7 +317,7 @@ export const ResearchCenterPage: React.FC = () => {
                   className="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Bilimsel Raporu İndir (PDF/DOCX/CSV)</span>
+                  <span>Bilimsel Raporu İndir (HTML / .doc / CSV / BibTeX)</span>
                 </button>
               </div>
             </div>
